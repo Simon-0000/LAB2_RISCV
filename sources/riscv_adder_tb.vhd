@@ -7,7 +7,7 @@
 -- Author   Simon Asmar, Sebastian Cristescu
 -- Date     2026-10-15
 -------------------------------------------------------------------------------
--- Description 	adder with ripple-carry
+-- Description 	adder with ripple-carry test bench
 -------------------------------------------------------------------------------
 library ieee;
 use ieee.std_logic_1164.all;
@@ -26,16 +26,17 @@ entity riscv_adder_tb is
 end entity riscv_adder_tb;
 
 architecture beh of riscv_adder_tb is
-  component riscv_adder is
-    generic (
-      N : positive);
-    port (
-      i_a    : in  std_logic_vector(N-1 downto 0);
-      i_b    : in  std_logic_vector(N-1 downto 0);
-      i_sign : in  std_logic;
-      i_sub  : in  std_logic;
-      o_sum  : out std_logic_vector(N downto 0));
-  end component riscv_adder;
+
+component riscv_adder is
+  generic (
+    N : positive);
+  port (
+    i_a    : in  std_logic_vector(N-1 downto 0);
+    i_b    : in  std_logic_vector(N-1 downto 0);
+    i_sign : in  std_logic;
+    i_sub  : in  std_logic;
+    o_sum  : out std_logic_vector(N downto 0));
+end component riscv_adder;
 
 
 constant FILE_NAME : string := "../sources/tb_values/riscv_adder_tb_values.txt";

@@ -3,11 +3,11 @@
 -- Project  ELE8304 : Circuits intégrés à très grande échelle
 -- Polytechnique Montréal
 -------------------------------------------------------------------------------
--- File     riscv_adder_tb.vhd
+-- File     riscv_pc_tb.vhd
 -- Author   Simon Asmar, Sebastian Cristescu
 -- Date     2026-10-15
 -------------------------------------------------------------------------------
--- Description 	adder with ripple-carry
+-- Description 	pc counter test bench
 -------------------------------------------------------------------------------
 library ieee;
 use ieee.std_logic_1164.all;
@@ -19,81 +19,95 @@ library std;
 use std.textio.all;
 use std.env.all;
 
-entity riscv_adder_tb is
+library work;
+use work.riscv_pkg.all;
+
+entity riscv_pc_tb is
+end entity riscv_pc_tb;
+
+architecture beh of riscv_pc_tb is
+
+component riscv_pc is
   generic (
-    N : positive := 32
-  );
-end entity riscv_adder_tb;
+    RESET_VECTOR : natural);
+  port (
+    i_clk       : in  std_logic;
+    i_rstn      : in  std_logic;
+    i_stall     : in  std_logic;
+    i_transfert : in  std_logic;
+    i_target    : in  std_logic_vector(XLEN-1 downto 0);
+    o_pc        : out std_logic_vector(XLEN-1 downto 0));
+end component riscv_pc;
 
-architecture beh of riscv_adder_tb is
-  component riscv_pc is
-    generic (
-      RESET_VECTOR : natural);
-    port (
-      i_clk       : in  std_logic;
-      i_rstn      : in  std_logic;
-      i_stall     : in  std_logic;
-      i_transfert : in  std_logic;
-      i_target    : in  std_logic_vector(XLEN-1 downto 0);
-      o_pc        : out std_logic_vector(XLEN-1 downto 0));
-  end component riscv_pc;
-
-constant FILE_NAME : string := "../sources/tb_values/riscv_adder_tb_values.txt";
+constant FILE_NAME : string := "../sources/tb_values/riscv_pc_tb_values.txt";
 file file_vector : text open read_mode is FILE_NAME;
 
-signal a_tb : std_logic_vector(N-1 downto 0) := (others=>'0');
-signal b_tb : std_logic_vector(N-1 downto 0) := (others=>'0');
-signal sign_tb : std_logic := '0';
-signal sub_tb : std_logic := '0';
-signal sum_tb : std_logic_vector(N downto 0) := (others=>'0');
+signal clk_tb       : std_logic;
+signal rstn_tb      : std_logic;
+signal stall_tb     : std_logic;
+signal transfert_tb : std_logic;
+signal target_tb    : std_logic_vector(XLEN-1 downto 0);
+signal pc_tb        : std_logic_vector(XLEN-1 downto 0);
 
 begin
-    adder:riscv_adder generic map (
-      N=>N
-    )port map (
-      i_a => a_tb,
-      i_b => b_tb,
-      i_sign => sign_tb,
-      i_sub => sub_tb,
-      o_sum => sum_tb
+    pc:riscv_pc
+    generic map (
+      RESET_VECTOR => 16#00000000#
+    )
+    port map (
+      i_clk => clk_tb, 
+      i_rstn => rstn_tb, 
+      i_stall => stall_tb, 
+      i_transfert => transfert_tb, 
+      i_target => target_tb, 
+      o_pc => pc_tb
     );
 
 
+
+
   p_main : process
-  variable temp_a_tb : std_logic_vector(N-1 downto 0) := (others=>'0');
-  variable temp_b_tb : std_logic_vector(N-1 downto 0) := (others=>'0');
-  variable temp_sign_tb : std_logic := '0';
-  variable temp_sub_tb : std_logic := '0';
-  variable sum_expected : std_logic_vector(N downto 0) := (others=>'0');
+  variable temp_rstn_tb      : std_logic;
+  variable temp_stall_tb     : std_logic;
+  variable temp_transfert_tb : std_logic;
+  variable temp_target_tb    : std_logic_vector(XLEN-1 downto 0);
+  variable pc_expected       : std_logic_vector(XLEN-1 downto 0);
 
   variable error_count : integer := 0;
   variable line_buffer : line;
   begin
-    report "BEGIN ADDER SIMULATION";
+    report "BEGIN PC SIMULATION";
 
     while not endfile(file_vector) loop
       readline(file_vector, line_buffer);
-      hread(line_buffer, temp_a_tb);
-      hread(line_buffer, temp_b_tb);
-      read(line_buffer, temp_sign_tb);
-      read(line_buffer, temp_sub_tb);
-      hread(line_buffer, sum_expected);
-      a_tb <= temp_a_tb;
-      b_tb <= temp_b_tb;
-      sign_tb <= temp_sign_tb;
-      sub_tb <= temp_sub_tb;
+      read(line_buffer, temp_rstn_tb);
+      read(line_buffer, temp_stall_tb);
+      read(line_buffer, temp_transfert_tb);
+      hread(line_buffer, temp_target_tb);
+      hread(line_buffer, pc_expected);
 
-      wait for 10 ns;
-      if signed(sum_expected) /= signed(sum_tb) then
+      rstn_tb <= temp_rstn_tb;
+      stall_tb <= temp_stall_tb;
+      transfert_tb <= temp_transfert_tb;
+      target_tb <= temp_target_tb;
+      
+      wait for 1 ns;
+      clk_tb <= '1';
+      wait for 5 ns;
+      clk_tb <= '0';
+      wait for 4 ns;
+
+
+      if pc_expected /= pc_tb then
         error_count := error_count + 1;
-        report "sum = " & to_string(sum_tb) & ", should be = " & to_string(sum_expected) severity WARNING;
+        report "PC = " & to_string(pc_tb) & ", should be = " & to_string(pc_expected) severity WARNING;
       end if;
     end loop;
 
   if error_count = 0 then
-    report "ADDER SIMULATION ENDS, SUCCESS";
+    report "PC SIMULATION ENDS, SUCCESS";
   else
-    report "ADDER SIMULATION ENDS, FAILED WITH " & to_string(error_count) & " ERRORS" severity ERROR;
+    report "PC SIMULATION ENDS, FAILED WITH " & to_string(error_count) & " ERRORS" severity ERROR;
   end if;
   wait;
   end process p_main;

@@ -4,8 +4,6 @@ cd [file dirname [info script]]
 set work "work"
 set srcD "../sources"
 
-set tb "riscv_adder_tb"
-
 vmap -c
 vlib $work
 vmap work $work
