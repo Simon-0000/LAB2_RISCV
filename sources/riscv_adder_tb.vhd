@@ -70,6 +70,7 @@ begin
 
   p_main : process
   variable sum_expected : signed(N downto 0);
+  variable error_count : integer := 0;
   begin
     report "BEGIN ADDER SIMULATION";
 
@@ -95,17 +96,22 @@ begin
                 sum_expected := signed(resize(unsigned(test_vector(i)), N+1) + resize(unsigned(test_vector(j)), N+1));
               end if;
             end if;
-	    wait for 10 ns;
-            assert sum_expected = signed(sum)
-            report "sum = " & to_string(sum) & ", should be = " & to_string(sum_expected)
-            severity WARNING;
-
+	          
+            wait for 10 ns;
+            if sum_expected /= signed(sum) then
+              error_count := error_count + 1;
+              report "sum = " & to_string(sum) & ", should be = " & to_string(sum_expected) severity WARNING;
+            end if;
           end loop;
         end loop;
       end loop;
     end loop;
 
-  report "ADDER SIMULATION ENDS";
+  if error_count = 0 then
+    report "ADDER SIMULATION ENDS, SUCCESS";
+  else
+    report "ADDER SIMULATION ENDS, FAILED WITH " & to_string(error_count) & " ERRORS" severity ERROR;
+  end if;
   wait;
   end process p_main;
 
