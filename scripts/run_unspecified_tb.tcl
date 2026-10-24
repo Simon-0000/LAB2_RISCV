@@ -1,3 +1,6 @@
+catch {quit -sim}
+cd [file dirname [info script]]
+
 set work "work"
 set srcD "../sources"
 
