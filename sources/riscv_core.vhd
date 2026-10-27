@@ -25,4 +25,6 @@ end entity riscv_core;
 
 architecture beh of riscv_core is
 begin
+
+
 end architecture beh;

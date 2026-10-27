@@ -16,6 +16,7 @@ vcom -2008 -work work $srcD/riscv_alu.vhd
 vcom -2008 -work work $srcD/riscv_pc.vhd
 vcom -2008 -work work $srcD/riscv_rf.vhd
 vcom -2008 -work work $srcD/dpm.vhd
+vcom -2008 -work work $srcD/pipeline_if.vhd
 vcom -2008 -work work $srcD/riscv_core.vhd
 vcom -2008 -work work $srcD/*_tb.vhd
 
