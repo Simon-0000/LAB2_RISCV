@@ -6,7 +6,7 @@
 -- Author   Simon Asmar, Sebastian Cristescu
 -- Date     2026-10-27
 -------------------------------------------------------------------------------
--- Description 	register file test bench
+-- Description 	IF stage of the pipeline
 -------------------------------------------------------------------------------
 library ieee;
 use ieee.std_logic_1164.all;
