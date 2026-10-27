@@ -27,18 +27,6 @@ end entity riscv_pc_tb;
 
 architecture beh of riscv_pc_tb is
 
-component riscv_pc is
-  generic (
-    RESET_VECTOR : natural);
-  port (
-    i_clk       : in  std_logic;
-    i_rstn      : in  std_logic;
-    i_stall     : in  std_logic;
-    i_transfert : in  std_logic;
-    i_target    : in  std_logic_vector(XLEN-1 downto 0);
-    o_pc        : out std_logic_vector(XLEN-1 downto 0));
-end component riscv_pc;
-
 constant FILE_NAME : string := "../sources/tb_values/riscv_pc_tb_values.txt";
 file file_vector : text open read_mode is FILE_NAME;
 

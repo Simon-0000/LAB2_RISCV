@@ -19,6 +19,9 @@ library std;
 use std.textio.all;
 use std.env.all;
 
+library work;
+use work.riscv_pkg.all;
+
 entity riscv_adder_tb is
   generic (
     N : positive := 32
@@ -26,18 +29,6 @@ entity riscv_adder_tb is
 end entity riscv_adder_tb;
 
 architecture beh of riscv_adder_tb is
-
-component riscv_adder is
-  generic (
-    N : positive);
-  port (
-    i_a    : in  std_logic_vector(N-1 downto 0);
-    i_b    : in  std_logic_vector(N-1 downto 0);
-    i_sign : in  std_logic;
-    i_sub  : in  std_logic;
-    o_sum  : out std_logic_vector(N downto 0));
-end component riscv_adder;
-
 
 constant FILE_NAME : string := "../sources/tb_values/riscv_adder_tb_values.txt";
 file file_vector : text open read_mode is FILE_NAME;

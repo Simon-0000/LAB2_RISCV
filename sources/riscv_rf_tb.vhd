@@ -27,20 +27,6 @@ end entity riscv_rf_tb;
 
 architecture beh of riscv_rf_tb is
 
-component riscv_rf is
-  port (
-    i_clk     : in  std_logic;
-    i_rstn    : in  std_logic;
-    i_we      : in  std_logic;
-    i_addr_ra : in  std_logic_vector(REG_WIDTH-1 downto 0);
-    o_data_ra : out std_logic_vector(XLEN-1 downto 0);
-    i_addr_rb : in  std_logic_vector(REG_WIDTH-1 downto 0);
-    o_data_rb : out std_logic_vector(XLEN-1 downto 0);
-    i_addr_w  : in  std_logic_vector(REG_WIDTH-1 downto 0);
-    i_data_w  : in  std_logic_vector(XLEN-1 downto 0));
-end component riscv_rf;
-
-
 constant FILE_NAME : string := "../sources/tb_values/riscv_rf_tb_values.txt";
 file file_vector : text open read_mode is FILE_NAME;
 

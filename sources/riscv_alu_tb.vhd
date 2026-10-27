@@ -30,17 +30,6 @@ end entity riscv_alu_tb;
 
 architecture beh of riscv_alu_tb is
 
-component riscv_alu is
-  port (
-    i_arith  : in  std_logic;
-    i_sign   : in  std_logic;
-    i_opcode : in  std_logic_vector(ALUOP_WIDTH-1 downto 0);
-    i_shamt  : in  std_logic_vector(SHAMT_WIDTH-1 downto 0);
-    i_src1   : in  std_logic_vector(XLEN-1 downto 0);
-    i_src2   : in  std_logic_vector(XLEN-1 downto 0);
-    o_res    : out std_logic_vector(XLEN-1 downto 0));
-end component riscv_alu;
-
 constant FILE_NAME : string := "../sources/tb_values/riscv_alu_tb_values.txt";
 file file_vector : text open read_mode is FILE_NAME;
 
