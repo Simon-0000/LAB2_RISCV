@@ -85,8 +85,11 @@ begin
     jump_temp <= '1' when opcode = JAL_OPCODE or opcode = JALR_OPCODE else '0';
     branch_temp <= '1' when opcode = BEQ_OPCODE else '0';
     
-    rw_temp <= '1' when not (opcode = SW_OPCODE) else '0';
+    rw_temp <= '1' when not (opcode = SW_OPCODE) else '0'; -- GARBAGE
+
+    wb_temp <= '1' when not (opcode = BEQ_OPCODE or opcode = SW_OPCODE) else '0'; -- GARBAGE ?
     
+    arith_temp <= funct7(5);
     
     
 
