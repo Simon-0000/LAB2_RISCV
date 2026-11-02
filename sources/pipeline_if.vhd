@@ -55,7 +55,11 @@ begin
     process(i_clk, i_rstn)
     begin
         if rising_edge(i_clk) then
-            o_imem_read <= i_imem_read;--check back on this logic
+            if i_rstn = '0' then
+                o_imem_read <= (others => '0');
+            else
+                o_imem_read <= i_imem_read;--check back on this logic
+            end if;
         end if;
     end process;
 

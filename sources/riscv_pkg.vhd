@@ -45,32 +45,14 @@ package riscv_pkg is
   ------------------------------------------------------------------------------
   -- Instruction speed
   ------------------------------------------------------------------------------
-  constant LUI_OPCODE       : std_logic_vector := "0110111";
-  constant JAL_OPCODE       : std_logic_vector := "1101111";
-  constant JALR_OPCODE      : std_logic_vector := "1100111";
-  constant BEQ_OPCODE       : std_logic_vector := "1100011";
-  constant LW_OPCODE        : std_logic_vector := "0000011";
-  constant SW_OPCODE        : std_logic_vector := "0100011";
-  constant ADDI_OPCODE      : std_logic_vector := "0010011";
-  constant SLTI_OPCODE      : std_logic_vector := "0010011";
-  constant SLTIU_OPCODE     : std_logic_vector := "0010011";
-  constant XORI_OPCODE      : std_logic_vector := "0010011";
-  constant ORI_OPCODE       : std_logic_vector := "0010011";
-  constant ANDI_OPCODE      : std_logic_vector := "0010011";
-  constant SLLI_OPCODE      : std_logic_vector := "0010011";
-  constant SRLI_OPCODE      : std_logic_vector := "0010011";
-  constant SRAI_OPCODE      : std_logic_vector := "0010011";
-  constant ADD_OPCODE       : std_logic_vector := "0110011";
-  constant SUB_OPCODE       : std_logic_vector := "0110011";
-  constant SLL_OPCODE       : std_logic_vector := "0110011";
-  constant SLT_OPCODE       : std_logic_vector := "0110011";  
-  constant SLTU_OPCODE      : std_logic_vector := "0110011";
-  constant XOR_OPCODE       : std_logic_vector := "0110011";
-  constant SRL_OPCODE       : std_logic_vector := "0110011";
-  constant SRA_OPCODE       : std_logic_vector := "0110011";
-  constant OR_OPCODE        : std_logic_vector := "0110011";
-  constant AND_OPCODE       : std_logic_vector := "0110011";
-
+  constant LUI_OPCODE : std_logic_vector := "0110111";
+  constant JAL_OPCODE : std_logic_vector := "1101111";
+  constant JALR_OPCODE : std_logic_vector := "1100111";
+  constant BEQ_OPCODE : std_logic_vector := "1100011";
+  constant LW_OPCODE : std_logic_vector := "0000011";
+  constant SW_OPCODE : std_logic_vector := "0100011";
+  constant ADDI_SLTI_SLTIU_XORI_ORI_ANDI_SLLI_SRLI_SRAI_OPCODE : std_logic_vector := "0010011";
+  constant ADD_SUB_SLL_SLT_SLTU_XOR_SRL_SRA_OR_AND_OPCODE : std_logic_vector := "0110011";
 
 
 

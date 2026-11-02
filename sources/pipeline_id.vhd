@@ -34,7 +34,7 @@ entity pipeline_id is
     o_arith     : out  std_logic;                              
     o_sign      : out  std_logic;
     o_imm       : out  std_logic_vector(7 downto 0);
-    o_src_imm   : out  std_logic_vector(7 downto 0);
+    o_src_imm   : out  std_logic;
     o_alu_op    : out  std_logic_vector(ALUOP_WIDTH-1 downto 0)
     );
 end entity pipeline_id;
@@ -55,8 +55,8 @@ signal rw_temp     : std_logic;
 signal wb_temp     : std_logic;  
 signal arith_temp  : std_logic;                              
 signal sign_temp   : std_logic;
-signal imm_temp    : std_logic_vector(7 downto 0);
-signal src_imm_temp: std_logic_vector(7 downto 0);
+signal imm_temp    : std_logic_vector(XLEN-1 downto 0);
+signal src_imm_temp: std_logic;
 signal alu_op_temp : std_logic_vector(ALUOP_WIDTH-1 downto 0);
 
 begin
@@ -85,14 +85,50 @@ begin
     jump_temp <= '1' when opcode = JAL_OPCODE or opcode = JALR_OPCODE else '0';
     branch_temp <= '1' when opcode = BEQ_OPCODE else '0';
     
-    rw_temp <= '1' when not (opcode = SW_OPCODE) else '0'; -- GARBAGE
+    rw_temp <= '1' when not (opcode = SW_OPCODE) else '0';
 
     wb_temp <= '1' when not (opcode = BEQ_OPCODE or opcode = SW_OPCODE) else '0'; -- GARBAGE ?
     
     arith_temp <= funct7(5);
+    sign_temp <= '0' when funct3 = "011" and (opcode = ADDI_SLTI_SLTIU_XORI_ORI_ANDI_SLLI_SRLI_SRAI_OPCODE or opcode = ADD_SUB_SLL_SLT_SLTU_XOR_SRL_SRA_OR_AND_OPCODE) else '1';
     
-    
+    with opcode select
+    imm_temp <= i_imem_read(31 downto 12) & x"000" when LUI_OPCODE,
+                (31 downto 21 => i_imem_read(31)) & i_imem_read(31) & i_imem_read(19 downto 12) & i_imem_read(20) & i_imem_read(30 downto 21) & '0' when JAL_OPCODE,
+                (31 downto 13 => i_imem_read(31)) & i_imem_read(31) & i_imem_read(7) & i_imem_read(30 downto 25) & i_imem_read(11 downto 8) & '0' when BEQ_OPCODE,
+                (31 downto 12 => i_imem_read(31)) & i_imem_read(31 downto 25) & i_imem_read(11 downto 7) when SW_OPCODE,
+                (31 downto 12 => i_imem_read(31)) & i_imem_read(31 downto 20) when JALR_OPCODE | LW_OPCODE | ADDI_SLTI_SLTIU_XORI_ORI_ANDI_SLLI_SRLI_SRAI_OPCODE,
+                (others => '0') when others;
+    src_imm_temp <= '1' when opcode = ADDI_SLTI_SLTIU_XORI_ORI_ANDI_SLLI_SRLI_SRAI_OPCODE or opcode = JALR_OPCODE or opcode = LUI_OPCODE or opcode = SW_OPCODE or opcode = LW_OPCODE else '0';
+    alu_op_temp <= funct3;
 
+
+    process(i_clk, i_rstn)
+    begin
+        if rising_edge(i_clk) then
+            if i_rstn = '0' then
+                o_branch <= '0';
+                o_jump <= '0';
+                o_rw <= '0';
+                o_wb <= '0';
+                o_arith <= '0';
+                o_sign <= '0';
+                o_imm <= (others => '0');
+                o_src_imm <= '0';
+                o_alu_op <= (others => '0');
+            else
+                o_branch <= branch_temp;
+                o_jump <= jump_temp;
+                o_rw <= rw_temp;
+                o_wb <= wb_temp;
+                o_arith <= arith_temp;
+                o_sign <= sign_temp;
+                o_imm <= imm_temp;
+                o_src_imm <= src_imm_temp;
+                o_alu_op <= alu_op_temp;
+            end if;
+        end if;
+    end process;
 
 end architecture beh;
 
