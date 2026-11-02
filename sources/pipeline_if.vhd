@@ -26,13 +26,14 @@ entity pipeline_if is
     i_stall     : in  std_logic;
     i_transfert : in  std_logic;
     i_target    : in  std_logic_vector(XLEN-1 downto 0);
-    i_flush     : in  std_logic);
+    i_flush     : in  std_logic;
+    o_pc        : out std_logic_vector(XLEN-1 downto 0)
+    );
 end entity pipeline_if;
 
 
 architecture beh of pipeline_if is
 signal pc_temp : std_logic_vector(XLEN-1 downto 0);
-signal pc_temp2 : std_logic_vector(XLEN-1 downto 0);
 
 begin
 
@@ -48,22 +49,24 @@ begin
       i_target => i_target, 
       o_pc => pc_temp
     );
-    pc_temp2 <= std_logic_vector(pc_temp srl 2);
-    o_imem_addr <= pc_temp2(8 downto 0); --check back on this logic
-    o_imem_en <= '1';--check back on this logic 
-
+    o_imem_addr <= pc_temp(10 downto 2); 
+    o_imem_en <= '1'; 
+    
     process(i_clk, i_rstn)
     begin
-        if rising_edge(i_clk) then
-            if i_rstn = '0' then
+        if i_rstn = '0' then
+            o_imem_read <= (others => '0');
+            o_pc <= (others => '0');
+        elsif rising_edge(i_clk) then
+            if i_flush = '1' then
                 o_imem_read <= (others => '0');
-            else
-                o_imem_read <= i_imem_read;--check back on this logic
+                o_pc <= (others => '0');
+            elsif i_stall = '0' then
+                o_imem_read <= i_imem_read;
+                o_pc <= pc_temp;
             end if;
         end if;
     end process;
-
-
 end architecture beh;
 
 
