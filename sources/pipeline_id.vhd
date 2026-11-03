@@ -30,6 +30,7 @@ entity pipeline_id is
     o_branch    : out  std_logic;  
     o_jump      : out  std_logic;  
     o_rw        : out  std_logic;
+    o_we        : out  std_logic;
     o_wb        : out  std_logic;
     o_arith     : out  std_logic;                              
     o_sign      : out  std_logic;
@@ -53,6 +54,7 @@ signal funct7 : std_logic_vector(FUNC7_WIDTH-1 downto 0);
 signal branch_temp : std_logic;  
 signal jump_temp   : std_logic;  
 signal rw_temp     : std_logic;     
+signal we_temp     : std_logic;     
 signal wb_temp     : std_logic;  
 signal arith_temp  : std_logic;                              
 signal sign_temp   : std_logic;
@@ -88,9 +90,11 @@ begin
     jump_temp <= '1' when opcode = JAL_OPCODE or opcode = JALR_OPCODE else '0';
     branch_temp <= '1' when opcode = BEQ_OPCODE else '0';
     
-    rw_temp <= '1' when not (opcode = SW_OPCODE) else '0';
-
-    wb_temp <= '1' when not (opcode = BEQ_OPCODE or opcode = SW_OPCODE) else '0'; -- GARBAGE ?
+    rw_temp <= '1'  when opcode = LW_OPCODE else '0';
+    
+    we_temp <= '1' when opcode = SW_OPCODE else '0';
+    
+    wb_temp <= '1' when not (opcode = BEQ_OPCODE or opcode = SW_OPCODE) else '0';
     
     arith_temp <= funct7(5);
     sign_temp <= '0' when funct3 = "011" and (opcode = ADDI_SLTI_SLTIU_XORI_ORI_ANDI_SLLI_SRLI_SRAI_OPCODE or opcode = ADD_SUB_SLL_SLT_SLTU_XOR_SRL_SRA_OR_AND_OPCODE) else '1';
@@ -112,6 +116,7 @@ begin
             o_branch <= '0';
             o_jump <= '0';
             o_rw <= '0';
+            o_we <= '0';
             o_wb <= '0';
             o_arith <= '0';
             o_sign <= '0';
@@ -123,6 +128,7 @@ begin
             o_branch <= branch_temp;
             o_jump <= jump_temp;
             o_rw <= rw_temp;
+            o_we <= we_temp;
             o_wb <= wb_temp;
             o_arith <= arith_temp;
             o_sign <= sign_temp;

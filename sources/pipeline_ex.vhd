@@ -35,7 +35,7 @@ entity pipeline_ex is
     o_alu_result : out std_logic_vector(XLEN-1 downto 0);
     o_store_data : out std_logic_vector(XLEN-1 downto 0);
     o_pc_target :  out  std_logic_vector(XLEN-1 downto 0);
-    o_rd_addr   : in std_logic_vector(REG_WIDTH-1 downto 0)
+    o_rd_addr   : out std_logic_vector(REG_WIDTH-1 downto 0)
     );
 end entity pipeline_ex;
 
