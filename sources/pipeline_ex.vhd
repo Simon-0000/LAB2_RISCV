@@ -6,7 +6,7 @@
 -- Author   Simon Asmar, Sebastian Cristescu
 -- Date     2026-10-27
 -------------------------------------------------------------------------------
--- Description 	ID stage of the pipeline
+-- Description 	EX stage of the pipeline
 -------------------------------------------------------------------------------
 library ieee;
 use ieee.std_logic_1164.all;
@@ -19,8 +19,8 @@ entity pipeline_ex is
     port (
     i_rstn : in std_logic;
     i_clk : in std_logic;
-    i_data_ra   : in std_logic_vector(XLEN-1 downto 0);
-    i_data_rb   : in std_logic_vector(XLEN-1 downto 0);
+    i_rs1_data   : in std_logic_vector(XLEN-1 downto 0);
+    i_rs2_data   : in std_logic_vector(XLEN-1 downto 0);
     i_branch    : in  std_logic;  
     i_jump      : in  std_logic;  
     i_arith     : in  std_logic;                       
@@ -42,42 +42,41 @@ architecture beh of pipeline_ex is
 signal alu_second_input : std_logic_vector(XLEN-1 downto 0);
 signal alu_result_temp : std_logic_vector(XLEN-1 downto 0);
 begin
-    alu_second_input <= i_data_rb when i_src_imm = '0' else i_imm;
+    alu_second_input <= i_rs2_data when i_src_imm = '0' else i_imm;
 
     alu:riscv_alu
     port map (
-      i_arith => i_arith,
-      i_sign  => i_sign,
-      i_opcode => i_alu_op,
-      i_shamt => i_imm(4 downto 0),
-      i_src1 => i_data_ra,
-      i_src2 => alu_second_input,
-      o_res => alu_result_temp
+        i_arith => i_arith,
+        i_sign  => i_sign,
+        i_opcode => i_alu_op,
+        i_shamt => i_imm(4 downto 0),
+        i_src1 => i_rs1_data,
+        i_src2 => alu_second_input,
+        o_res => alu_result_temp
     );
 
     pc_adder : riscv_adder
     generic map (
-      N => XLEN)
+        N => XLEN)
     port map (
-      i_a    => i_imm,
-      i_b    => i_pc,
-      i_sign => i_sign,
-      i_sub  => i_arith,
-      o_sum  => o_pc_target);
+        i_a    => i_imm,
+        i_b    => i_pc,
+        i_sign => i_sign,
+        i_sub  => '0',
+        o_sum  => o_pc_target);
     
-    o_pc_transfert <= '1' when i_jump = '1' or (i_branch = '1' and alu_result_temp(0) = '1') else '0';
+    o_pc_transfert <= '1' when i_jump = '1' or (i_branch = '1' and alu_result_temp = x"00000000") else '0';
     
-
-    -- process(i_clk, i_rstn)
-    -- begin
-    --     if rising_edge(i_clk) then
-    --         if i_rstn = '0' then
-    --             o_alu_result <= (others => '0');
-    --         else
-    --             o_alu_result <= alu_result_temp;
-    --         end if;
-    --     end if;
-    -- end process;
+    process(i_clk, i_rstn)
+    begin
+        if i_rstn = '0' then
+            o_store_data <= (others => '0');
+            o_alu_result <= (others => '0');
+        elsif rising_edge(i_clk) then
+            o_store_data <= i_rs2_data;
+            o_alu_result <= alu_result_temp;
+        end if;
+    end process;
 
 end architecture beh;
 

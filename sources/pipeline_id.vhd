@@ -105,28 +105,26 @@ begin
 
     process(i_clk, i_rstn)
     begin
-        if rising_edge(i_clk) then
-            if i_rstn = '0' then
-                o_branch <= '0';
-                o_jump <= '0';
-                o_rw <= '0';
-                o_wb <= '0';
-                o_arith <= '0';
-                o_sign <= '0';
-                o_imm <= (others => '0');
-                o_src_imm <= '0';
-                o_alu_op <= (others => '0');
-            else
-                o_branch <= branch_temp;
-                o_jump <= jump_temp;
-                o_rw <= rw_temp;
-                o_wb <= wb_temp;
-                o_arith <= arith_temp;
-                o_sign <= sign_temp;
-                o_imm <= imm_temp;
-                o_src_imm <= src_imm_temp;
-                o_alu_op <= alu_op_temp;
-            end if;
+        if i_rstn = '0' then
+            o_branch <= '0';
+            o_jump <= '0';
+            o_rw <= '0';
+            o_wb <= '0';
+            o_arith <= '0';
+            o_sign <= '0';
+            o_imm <= (others => '0');
+            o_src_imm <= '0';
+            o_alu_op <= (others => '0');
+        elsif rising_edge(i_clk) then
+            o_branch <= branch_temp;
+            o_jump <= jump_temp;
+            o_rw <= rw_temp;
+            o_wb <= wb_temp;
+            o_arith <= arith_temp;
+            o_sign <= sign_temp;
+            o_imm <= imm_temp;
+            o_src_imm <= src_imm_temp;
+            o_alu_op <= alu_op_temp;
         end if;
     end process;
 
