@@ -29,13 +29,14 @@ entity pipeline_id is
     
     o_branch    : out  std_logic;  
     o_jump      : out  std_logic;  
-    o_rw        : out  std_logic;     
-    o_wb        : out  std_logic;  
+    o_rw        : out  std_logic;
+    o_wb        : out  std_logic;
     o_arith     : out  std_logic;                              
     o_sign      : out  std_logic;
     o_imm       : out  std_logic_vector(XLEN-1 downto 0);
     o_src_imm   : out  std_logic;
-    o_alu_op    : out  std_logic_vector(ALUOP_WIDTH-1 downto 0)
+    o_alu_op    : out  std_logic_vector(ALUOP_WIDTH-1 downto 0);
+    o_rd_addr : out std_logic_vector(REG_WIDTH-1 downto 0)
     );
 end entity pipeline_id;
 
@@ -58,6 +59,7 @@ signal sign_temp   : std_logic;
 signal imm_temp    : std_logic_vector(XLEN-1 downto 0);
 signal src_imm_temp: std_logic;
 signal alu_op_temp : std_logic_vector(ALUOP_WIDTH-1 downto 0);
+signal rd_addr_temp : std_logic_vector(REG_WIDTH-1 downto 0);
 
 begin
     rf:riscv_rf
@@ -82,6 +84,7 @@ begin
     funct7 <= i_imem_read(31 downto 25);
 
     -- Decode
+    rd_addr_temp <= i_imem_read(11 downto 7);
     jump_temp <= '1' when opcode = JAL_OPCODE or opcode = JALR_OPCODE else '0';
     branch_temp <= '1' when opcode = BEQ_OPCODE else '0';
     
@@ -115,6 +118,7 @@ begin
             o_imm <= (others => '0');
             o_src_imm <= '0';
             o_alu_op <= (others => '0');
+            o_rd_addr <= (others => '0');
         elsif rising_edge(i_clk) then
             o_branch <= branch_temp;
             o_jump <= jump_temp;
@@ -125,6 +129,7 @@ begin
             o_imm <= imm_temp;
             o_src_imm <= src_imm_temp;
             o_alu_op <= alu_op_temp;
+            o_rd_addr <= rd_addr_temp;
         end if;
     end process;
 

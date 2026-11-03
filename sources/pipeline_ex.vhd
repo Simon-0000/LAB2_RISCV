@@ -29,11 +29,13 @@ entity pipeline_ex is
     i_src_imm   : in  std_logic;
     i_alu_op    : in  std_logic_vector(ALUOP_WIDTH-1 downto 0);
     i_pc        : in  std_logic_vector(XLEN-1 downto 0);
+    i_rd_addr   : in std_logic_vector(REG_WIDTH-1 downto 0);
 
     o_pc_transfert : out std_logic;
     o_alu_result : out std_logic_vector(XLEN-1 downto 0);
     o_store_data : out std_logic_vector(XLEN-1 downto 0);
-    o_pc_target :  out  std_logic_vector(XLEN-1 downto 0)
+    o_pc_target :  out  std_logic_vector(XLEN-1 downto 0);
+    o_rd_addr   : in std_logic_vector(REG_WIDTH-1 downto 0)
     );
 end entity pipeline_ex;
 
@@ -72,9 +74,11 @@ begin
         if i_rstn = '0' then
             o_store_data <= (others => '0');
             o_alu_result <= (others => '0');
+            o_rd_addr <= (others => '0');
         elsif rising_edge(i_clk) then
             o_store_data <= i_rs2_data;
             o_alu_result <= alu_result_temp;
+            o_rd_addr <= i_rd_addr;
         end if;
     end process;
 
