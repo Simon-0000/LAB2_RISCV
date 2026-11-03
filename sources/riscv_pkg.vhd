@@ -79,6 +79,26 @@ package riscv_pkg is
   ------------------------------------------------------------------------------
   -- COMPONENTS
   ------------------------------------------------------------------------------
+
+  component riscv_half_adder is
+    port (
+      i_a    : in  std_logic;
+      i_b    : in  std_logic;
+      carry  : out  std_logic;
+      sum   : out std_logic
+    );
+  end component riscv_half_adder;
+
+  component riscv_full_adder is
+    port (
+      i_a : in std_logic;
+      i_b : in std_logic;
+      carry_in : in std_logic;
+      carry_out : out std_logic;
+      sum : out std_logic
+    );
+  end component riscv_full_adder;
+  
   component riscv_adder is
     generic (
       N : positive);
@@ -134,24 +154,5 @@ package riscv_pkg is
       o_cycles : out std_logic_vector(XLEN-1 downto 0);
       o_insts  : out std_logic_vector(XLEN-1 downto 0));
   end component riscv_perf;
-
-  component riscv_half_adder is
-    port (
-      i_a    : in  std_logic;
-      i_b    : in  std_logic;
-      carry  : out  std_logic;
-      sum   : out std_logic
-    );
-  end component riscv_half_adder;
-
-  component riscv_full_adder is
-    port (
-      i_a : in std_logic;
-      i_b : in std_logic;
-      carry_in : in std_logic;
-      carry_out : out std_logic;
-      sum : out std_logic
-    );
-  end component riscv_full_adder;
 
 end package riscv_pkg;

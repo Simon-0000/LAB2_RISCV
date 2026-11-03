@@ -13,6 +13,9 @@ use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
 use ieee.math_real.all;
 
+library work;
+use work.riscv_pkg.all;
+
 entity riscv_adder is
   generic (
     N : positive := 32
@@ -28,17 +31,6 @@ end entity riscv_adder;
 
 
 architecture beh of riscv_adder is
-
-  component riscv_full_adder is
-    port (
-      i_a : in std_logic;
-      i_b : in std_logic;
-      carry_in : in std_logic;
-      carry_out : out std_logic;
-      sum : out std_logic
-    );
-  end component riscv_full_adder;
-
 signal i_b_extended  : std_logic_vector(N downto 0) := (others => '0');
 signal i_b_temp  : std_logic_vector(N downto 0) := (others => '0');
 signal i_a_temp  : std_logic_vector(N downto 0) := (others => '0');

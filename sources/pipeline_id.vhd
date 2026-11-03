@@ -33,7 +33,7 @@ entity pipeline_id is
     o_wb        : out  std_logic;  
     o_arith     : out  std_logic;                              
     o_sign      : out  std_logic;
-    o_imm       : out  std_logic_vector(7 downto 0);
+    o_imm       : out  std_logic_vector(XLEN-1 downto 0);
     o_src_imm   : out  std_logic;
     o_alu_op    : out  std_logic_vector(ALUOP_WIDTH-1 downto 0)
     );

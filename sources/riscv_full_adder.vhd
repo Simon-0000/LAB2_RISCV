@@ -12,6 +12,9 @@ library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
 
+library work;
+use work.riscv_pkg.all;
+
 entity riscv_full_adder is
   port (
     i_a : in std_logic;
@@ -23,15 +26,6 @@ entity riscv_full_adder is
 end entity riscv_full_adder;
 
 architecture beh of riscv_full_adder is
-
-  component riscv_half_adder is
-    port (
-      i_a : in  std_logic;
-      i_b : in  std_logic;
-      carry : out  std_logic;
-      sum : out std_logic
-    );
-  end component riscv_half_adder;
 
 signal carry_temp1 : std_logic := '0';
 signal carry_temp2 : std_logic := '0';
