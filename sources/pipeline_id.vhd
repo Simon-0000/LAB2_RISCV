@@ -22,6 +22,7 @@ entity pipeline_id is
     
     i_imem_read : in std_logic_vector(31 downto 0);
     i_flush     : in  std_logic;
+    i_stall     : in  std_logic;
     i_wb        : in  std_logic;
     i_addr_w    : in  std_logic_vector(REG_WIDTH-1 downto 0);
     i_data_w    : in  std_logic_vector(XLEN-1 downto 0);

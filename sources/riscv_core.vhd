@@ -48,7 +48,7 @@ signal rd_addr_temp_id_ex : std_logic_vector(REG_WIDTH-1 downto 0);
 signal pc_temp_id_ex : std_logic_vector(XLEN-1 downto 0);
 
 --EX
-signal pc_transfert_temp : std_logic;
+signal pc_transfert_temp_ex_if : std_logic;
 signal alu_result_temp_ex_me : std_logic_vector(XLEN-1 downto 0);
 signal store_data_temp : std_logic_vector(XLEN-1 downto 0);
 signal pc_target_temp : std_logic_vector(XLEN-1 downto 0);
@@ -82,7 +82,7 @@ begin
         i_clk => i_clk,
 
         i_stall => '0', --TODO Change that
-        i_transfert => pc_transfert_temp,
+        i_transfert => pc_transfert_temp_ex_if,
         i_target => pc_target_temp,
         i_flush => '0', --TODO Change that
 
@@ -101,6 +101,7 @@ begin
         
         i_imem_read => imem_read_temp,
         i_flush => '0',
+        i_stall => '0',
         i_wb => wb_temp_wb_id,
         i_addr_w => rd_addr_temp_wb_id,
         i_data_w => rd_data_temp_wb_id,
@@ -141,7 +142,7 @@ begin
         i_we => we_temp_id_ex,
         i_wb => wb_temp_id_ex,
 
-        o_pc_transfert => pc_transfert_temp,
+        o_pc_transfert => pc_transfert_temp_ex_if,
         o_alu_result => alu_result_temp_ex_me,
         o_store_data => store_data_temp,
         o_pc_target => pc_target_temp,
