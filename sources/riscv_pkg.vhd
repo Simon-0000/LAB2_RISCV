@@ -44,7 +44,7 @@ package riscv_pkg is
 
 
   ------------------------------------------------------------------------------
-  -- Instruction speed
+  -- OPCODE
   ------------------------------------------------------------------------------
   constant LUI_OPCODE : std_logic_vector := "0110111";
   constant JAL_OPCODE : std_logic_vector := "1101111";
@@ -194,6 +194,8 @@ package riscv_pkg is
 
     o_data_ra   : out std_logic_vector(XLEN-1 downto 0);
     o_data_rb   : out std_logic_vector(XLEN-1 downto 0);
+    o_addr_ra   : out std_logic_vector(REG_WIDTH-1 downto 0);
+    o_addr_rb   : out std_logic_vector(REG_WIDTH-1 downto 0);
     o_branch    : out  std_logic;  
     o_jump      : out  std_logic;  
     o_rw        : out  std_logic;
@@ -280,4 +282,30 @@ package riscv_pkg is
     o_wb        : out std_logic
     );
   end component;
+
+
+  component data_forwarding_handler is
+    port (
+    i_data_ra_id   : in std_logic_vector(XLEN-1 downto 0);
+    i_data_rb_id   : in std_logic_vector(XLEN-1 downto 0);
+    i_data_alu_ex   : in std_logic_vector(XLEN-1 downto 0);
+    i_data_alu_me   : in std_logic_vector(XLEN-1 downto 0);
+    i_data_load_data_me   : in std_logic_vector(XLEN-1 downto 0);
+    
+    i_addr_ra_id   : in std_logic_vector(REG_WIDTH-1 downto 0);
+    i_addr_rb_id   : in std_logic_vector(REG_WIDTH-1 downto 0);
+    i_addr_rd_ex   : in std_logic_vector(REG_WIDTH-1 downto 0);
+    i_addr_rd_me   : in std_logic_vector(REG_WIDTH-1 downto 0);
+    i_rw_ex        : in std_logic;
+    i_rw_me        : in std_logic;
+    i_wb_ex        : in std_logic;
+    i_wb_me        : in std_logic;
+
+    o_data_ra_ex   : out std_logic_vector(XLEN-1 downto 0);
+    o_data_rb_ex   : out std_logic_vector(XLEN-1 downto 0);
+    o_stall        : out std_logic
+
+    );
+  end component;
+
 end package riscv_pkg;

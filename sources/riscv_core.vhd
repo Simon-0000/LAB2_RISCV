@@ -32,8 +32,10 @@ signal pc_temp_if_id : std_logic_vector(XLEN-1 downto 0);
 signal imem_read_temp : std_logic_vector(XLEN-1 downto 0);
 
 --ID
-signal rs1_data_temp : std_logic_vector(XLEN-1 downto 0);
-signal rs2_data_temp : std_logic_vector(XLEN-1 downto 0);
+signal rs1_data_temp_id_fw : std_logic_vector(XLEN-1 downto 0);
+signal rs2_data_temp_id_fw : std_logic_vector(XLEN-1 downto 0);
+signal rs1_addr_temp : std_logic_vector(REG_WIDTH-1 downto 0);
+signal rs2_addr_temp : std_logic_vector(REG_WIDTH-1 downto 0);
 signal branch_temp : std_logic;  
 signal jump_temp : std_logic;  
 signal rw_temp_id_ex : std_logic;
@@ -49,6 +51,7 @@ signal pc_temp_id_ex : std_logic_vector(XLEN-1 downto 0);
 
 --EX
 signal pc_transfert_temp_ex_if : std_logic;
+signal flush_if_and_id : std_logic;
 signal alu_result_temp_ex_me : std_logic_vector(XLEN-1 downto 0);
 signal store_data_temp : std_logic_vector(XLEN-1 downto 0);
 signal pc_target_temp : std_logic_vector(XLEN-1 downto 0);
@@ -69,11 +72,15 @@ signal wb_temp_wb_id : std_logic;
 signal rd_data_temp_wb_id : std_logic_vector(XLEN-1 downto 0);
 signal rd_addr_temp_wb_id :std_logic_vector(REG_WIDTH-1 downto 0);
 
+-- DATA FORWARDING
+signal rs1_data_temp_fw_ex : std_logic_vector(XLEN-1 downto 0);
+signal rs2_data_temp_fw_ex : std_logic_vector(XLEN-1 downto 0);
+signal stall : std_logic;
 
 begin
 
     -- MEMORY
-    o_imem_en <= '1';--TODO Change that
+    o_imem_en <= '1';
 
     -- IF
     if_stage:pipeline_if 
@@ -81,10 +88,10 @@ begin
         i_rstn => i_rstn,
         i_clk => i_clk,
 
-        i_stall => '0', --TODO Change that
+        i_stall => stall,
         i_transfert => pc_transfert_temp_ex_if,
         i_target => pc_target_temp,
-        i_flush => '0', --TODO Change that
+        i_flush => flush_if_and_id,
 
         o_pc => pc_temp_if_id,
         o_imem_read => imem_read_temp,
@@ -94,21 +101,24 @@ begin
         i_a_read => i_imem_read
     );
 
+    -- ID
     id_stage:pipeline_id
     port map (
         i_rstn => i_rstn,
         i_clk => i_clk,
         
         i_imem_read => imem_read_temp,
-        i_flush => '0',
-        i_stall => '0',
+        i_flush => flush_if_and_id,
+        i_stall => stall,
         i_wb => wb_temp_wb_id,
         i_addr_w => rd_addr_temp_wb_id,
         i_data_w => rd_data_temp_wb_id,
         i_pc => pc_temp_if_id,
 
-        o_data_ra => rs1_data_temp,
-        o_data_rb => rs2_data_temp,
+        o_data_ra => rs1_data_temp_id_fw,
+        o_data_rb => rs2_data_temp_id_fw,
+        o_addr_ra => rs1_addr_temp,
+        o_addr_rb =>rs2_addr_temp,
         o_branch => branch_temp,
         o_jump => jump_temp,  
         o_rw => rw_temp_id_ex,
@@ -123,12 +133,13 @@ begin
         o_pc => pc_temp_id_ex
     );
 
+    -- EX
     ex_stage:pipeline_ex
     port map(
         i_rstn => i_rstn,
         i_clk => i_clk,
-        i_rs1_data => rs1_data_temp,
-        i_rs2_data => rs2_data_temp,
+        i_rs1_data => rs1_data_temp_fw_ex,
+        i_rs2_data => rs2_data_temp_fw_ex,
         i_branch =>branch_temp,  
         i_jump => jump_temp,  
         i_arith => arith_temp,                       
@@ -151,7 +162,9 @@ begin
         o_we => we_temp_ex_me,
         o_wb => wb_temp_ex_me
     );
+    flush_if_and_id<=pc_transfert_temp_ex_if;
 
+    -- ME
     me_stage:pipeline_me
     port map (
         i_rstn => i_rstn,
@@ -178,6 +191,7 @@ begin
         i_b_read => i_dmem_read
     );
 
+    -- WB
     wb_stage:pipeline_wb
     port map(
         i_rd_addr => rd_addr_temp_me_wb,
@@ -189,5 +203,30 @@ begin
         o_rd_addr => rd_addr_temp_wb_id,
         o_rd_data => rd_data_temp_wb_id,
         o_wb => wb_temp_wb_id
+    );
+
+
+    -- DATA FORWARDING
+    data_forwarder:data_forwarding_handler
+    port map(
+        i_data_ra_id => rs1_data_temp_id_fw,
+        i_data_rb_id => rs2_data_temp_id_fw,
+        i_data_alu_ex => alu_result_temp_ex_me,
+        i_data_alu_me => alu_result_temp_me_wb,
+        i_data_load_data_me => load_data_temp,
+        
+        i_addr_ra_id => rs1_addr_temp,
+        i_addr_rb_id => rs2_addr_temp,
+        i_addr_rd_ex => rd_addr_temp_ex_me,
+        i_addr_rd_me => rd_addr_temp_me_wb,
+        i_rw_ex => rw_temp_ex_me,
+        i_rw_me => rw_temp_me_wb,
+        i_wb_ex => wb_temp_ex_me,
+        i_wb_me => wb_temp_me_wb,
+
+        o_data_ra_ex => rs1_data_temp_fw_ex,
+        o_data_rb_ex => rs2_data_temp_fw_ex,
+        o_stall => stall
+
     );
 end architecture beh;

@@ -41,7 +41,7 @@ signal pc_temp : std_logic_vector(XLEN-1 downto 0);
 begin
     pc:riscv_pc
     generic map (
-      RESET_VECTOR => 16#00000000#
+      RESET_VECTOR => RESET_VECTOR
     )
     port map (
       i_clk => i_clk, 

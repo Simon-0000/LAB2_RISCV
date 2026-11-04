@@ -30,6 +30,8 @@ entity pipeline_id is
 
     o_data_ra   : out std_logic_vector(XLEN-1 downto 0);
     o_data_rb   : out std_logic_vector(XLEN-1 downto 0);
+    o_addr_ra   : out std_logic_vector(REG_WIDTH-1 downto 0);
+    o_addr_rb   : out std_logic_vector(REG_WIDTH-1 downto 0);
     o_branch    : out  std_logic;  
     o_jump      : out  std_logic;  
     o_rw        : out  std_logic;
