@@ -19,14 +19,15 @@ entity pipeline_id is
     port (
     i_rstn : in std_logic;
     i_clk : in std_logic;
+    
     i_imem_read : in std_logic_vector(31 downto 0);
     i_flush     : in  std_logic;
     i_wb        : in  std_logic;
     i_addr_w    : in  std_logic_vector(REG_WIDTH-1 downto 0);
     i_data_w    : in  std_logic_vector(XLEN-1 downto 0);
+
     o_data_ra   : out std_logic_vector(XLEN-1 downto 0);
     o_data_rb   : out std_logic_vector(XLEN-1 downto 0);
-    
     o_branch    : out  std_logic;  
     o_jump      : out  std_logic;  
     o_rw        : out  std_logic;

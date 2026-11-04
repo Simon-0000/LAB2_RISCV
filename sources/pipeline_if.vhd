@@ -16,18 +16,24 @@ library work;
 use work.riscv_pkg.all;
 
 entity pipeline_if is
+    generic (
+        DEPTH : integer := 10
+    );
     port (
     i_rstn : in std_logic;
     i_clk : in std_logic;
-    o_imem_en : out std_logic;
-    o_imem_addr : out std_logic_vector(8 downto 0);
-    o_imem_read : out std_logic_vector(31 downto 0);
-    i_imem_read : in std_logic_vector(31 downto 0);
+
     i_stall     : in  std_logic;
     i_transfert : in  std_logic;
     i_target    : in  std_logic_vector(XLEN-1 downto 0);
     i_flush     : in  std_logic;
-    o_pc        : out std_logic_vector(XLEN-1 downto 0)
+    
+    o_pc        : out std_logic_vector(XLEN-1 downto 0);
+    o_imem_read : out std_logic_vector(31 downto 0);
+
+    --memory interface
+    o_a_addr  : out  std_logic_vector(DEPTH-1 downto 0);
+    i_a_read  : in std_logic_vector(XLEN-1 downto 0)
     );
 end entity pipeline_if;
 
@@ -49,8 +55,7 @@ begin
       i_target => i_target, 
       o_pc => pc_temp
     );
-    o_imem_addr <= pc_temp(10 downto 2); 
-    o_imem_en <= '1'; 
+    o_a_addr <= pc_temp(DEPTH + 1 downto 2); 
     
     process(i_clk, i_rstn)
     begin
@@ -62,7 +67,7 @@ begin
                 o_imem_read <= (others => '0');
                 o_pc <= (others => '0');
             elsif i_stall = '0' then
-                o_imem_read <= i_imem_read;
+                o_imem_read <= i_a_read;
                 o_pc <= pc_temp;
             end if;
         end if;
