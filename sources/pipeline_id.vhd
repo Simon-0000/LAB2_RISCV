@@ -67,15 +67,15 @@ signal rd_addr_temp : std_logic_vector(REG_WIDTH-1 downto 0);
 begin
     rf:riscv_rf
     port map (
-      i_clk => i_clk ,
-      i_rstn => i_rstn ,
-      i_we => i_wb ,
-      i_addr_ra => rs1_addr ,
-      o_data_ra => o_data_ra ,
-      i_addr_rb => rs2_addr ,
-      o_data_rb => o_data_rb ,
-      i_addr_w => i_addr_w ,
-      i_data_w => i_data_w 
+        i_clk => i_clk ,
+        i_rstn => i_rstn ,
+        i_we => i_wb ,
+        i_addr_ra => rs1_addr ,
+        o_data_ra => o_data_ra ,
+        i_addr_rb => rs2_addr ,
+        o_data_rb => o_data_rb ,
+        i_addr_w => i_addr_w ,
+        i_data_w => i_data_w 
     );
 
 

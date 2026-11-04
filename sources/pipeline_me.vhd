@@ -16,9 +16,6 @@ library work;
 use work.riscv_pkg.all;
 
 entity pipeline_me is
-    generic (
-        DEPTH : integer := 10
-    );
     port (
     i_rstn  : in std_logic;
     i_clk   : in std_logic;

@@ -16,9 +16,6 @@ library work;
 use work.riscv_pkg.all;
 
 entity pipeline_if is
-    generic (
-        DEPTH : integer := 10
-    );
     port (
     i_rstn : in std_logic;
     i_clk : in std_logic;
@@ -27,7 +24,7 @@ entity pipeline_if is
     i_transfert : in  std_logic;
     i_target    : in  std_logic_vector(XLEN-1 downto 0);
     i_flush     : in  std_logic;
-    
+
     o_pc        : out std_logic_vector(XLEN-1 downto 0);
     o_imem_read : out std_logic_vector(31 downto 0);
 
@@ -42,7 +39,6 @@ architecture beh of pipeline_if is
 signal pc_temp : std_logic_vector(XLEN-1 downto 0);
 
 begin
-
     pc:riscv_pc
     generic map (
       RESET_VECTOR => 16#00000000#

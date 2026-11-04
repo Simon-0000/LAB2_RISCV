@@ -19,6 +19,7 @@ package riscv_pkg is
   -- MAIN PARAMETERS
   ------------------------------------------------------------------------------
   constant XLEN      : positive := 32;
+  constant DEPTH     : positive := 10;
   constant BYTE      : positive := 8;
   constant ADDR_INCR : positive := integer(XLEN / BYTE);
   constant LSB       : natural  := integer(ceil(log2(real(XLEN / BYTE))));
@@ -154,5 +155,55 @@ package riscv_pkg is
       o_cycles : out std_logic_vector(XLEN-1 downto 0);
       o_insts  : out std_logic_vector(XLEN-1 downto 0));
   end component riscv_perf;
+
+  --Pipeline stages
+  component pipeline_if is
+    generic (
+        DEPTH : integer := 10
+    );
+    port (
+    i_rstn : in std_logic;
+    i_clk : in std_logic;
+
+    i_stall     : in  std_logic;
+    i_transfert : in  std_logic;
+    i_target    : in  std_logic_vector(XLEN-1 downto 0);
+    i_flush     : in  std_logic;
+
+    o_pc        : out std_logic_vector(XLEN-1 downto 0);
+    o_imem_read : out std_logic_vector(31 downto 0);
+
+    --memory interface
+    o_a_addr  : out  std_logic_vector(DEPTH-1 downto 0);
+    i_a_read  : in std_logic_vector(XLEN-1 downto 0)
+    );
+  end component;
+
+  component pipeline_id is
+    port (
+    i_rstn : in std_logic;
+    i_clk : in std_logic;
+    
+    i_imem_read : in std_logic_vector(31 downto 0);
+    i_flush     : in  std_logic;
+    i_wb        : in  std_logic;
+    i_addr_w    : in  std_logic_vector(REG_WIDTH-1 downto 0);
+    i_data_w    : in  std_logic_vector(XLEN-1 downto 0);
+
+    o_data_ra   : out std_logic_vector(XLEN-1 downto 0);
+    o_data_rb   : out std_logic_vector(XLEN-1 downto 0);
+    o_branch    : out  std_logic;  
+    o_jump      : out  std_logic;  
+    o_rw        : out  std_logic;
+    o_we        : out  std_logic;
+    o_wb        : out  std_logic;
+    o_arith     : out  std_logic;                              
+    o_sign      : out  std_logic;
+    o_imm       : out  std_logic_vector(XLEN-1 downto 0);
+    o_src_imm   : out  std_logic;
+    o_alu_op    : out  std_logic_vector(ALUOP_WIDTH-1 downto 0);
+    o_rd_addr : out std_logic_vector(REG_WIDTH-1 downto 0)
+    );
+  end component;
 
 end package riscv_pkg;
