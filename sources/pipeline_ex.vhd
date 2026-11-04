@@ -19,23 +19,29 @@ entity pipeline_ex is
     port (
     i_rstn : in std_logic;
     i_clk : in std_logic;
-    i_rs1_data   : in std_logic_vector(XLEN-1 downto 0);
-    i_rs2_data   : in std_logic_vector(XLEN-1 downto 0);
-    i_branch    : in  std_logic;  
-    i_jump      : in  std_logic;  
-    i_arith     : in  std_logic;                       
-    i_sign      : in  std_logic;
-    i_imm       : in  std_logic_vector(XLEN-1 downto 0);
-    i_src_imm   : in  std_logic;
-    i_alu_op    : in  std_logic_vector(ALUOP_WIDTH-1 downto 0);
-    i_pc        : in  std_logic_vector(XLEN-1 downto 0);
+    i_rs1_data  : in std_logic_vector(XLEN-1 downto 0);
+    i_rs2_data  : in std_logic_vector(XLEN-1 downto 0);
+    i_branch    : in std_logic;  
+    i_jump      : in std_logic;  
+    i_arith     : in std_logic;                       
+    i_sign      : in std_logic;
+    i_imm       : in std_logic_vector(XLEN-1 downto 0);
+    i_src_imm   : in std_logic;
+    i_alu_op    : in std_logic_vector(ALUOP_WIDTH-1 downto 0);
+    i_pc        : in std_logic_vector(XLEN-1 downto 0);
     i_rd_addr   : in std_logic_vector(REG_WIDTH-1 downto 0);
+    i_rw        : in std_logic;
+    i_we        : in std_logic;
+    i_wb        : in std_logic;
 
     o_pc_transfert : out std_logic;
     o_alu_result : out std_logic_vector(XLEN-1 downto 0);
     o_store_data : out std_logic_vector(XLEN-1 downto 0);
     o_pc_target :  out  std_logic_vector(XLEN-1 downto 0);
-    o_rd_addr   : out std_logic_vector(REG_WIDTH-1 downto 0)
+    o_rd_addr   : out std_logic_vector(REG_WIDTH-1 downto 0);
+    o_rw        : out  std_logic;
+    o_we        : out  std_logic;
+    o_wb        : out std_logic
     );
 end entity pipeline_ex;
 
@@ -75,10 +81,16 @@ begin
             o_store_data <= (others => '0');
             o_alu_result <= (others => '0');
             o_rd_addr <= (others => '0');
+            o_rw <= '0';
+            o_we <= '0';
+            o_wb <= '0';
         elsif rising_edge(i_clk) then
             o_store_data <= i_rs2_data;
             o_alu_result <= alu_result_temp;
             o_rd_addr <= i_rd_addr;
+            o_rw <= i_rw;
+            o_we <= i_we;
+            o_wb <= i_wb;
         end if;
     end process;
 

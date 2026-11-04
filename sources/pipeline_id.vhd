@@ -25,6 +25,7 @@ entity pipeline_id is
     i_wb        : in  std_logic;
     i_addr_w    : in  std_logic_vector(REG_WIDTH-1 downto 0);
     i_data_w    : in  std_logic_vector(XLEN-1 downto 0);
+    i_pc        : in std_logic_vector(XLEN-1 downto 0);
 
     o_data_ra   : out std_logic_vector(XLEN-1 downto 0);
     o_data_rb   : out std_logic_vector(XLEN-1 downto 0);
@@ -38,7 +39,8 @@ entity pipeline_id is
     o_imm       : out  std_logic_vector(XLEN-1 downto 0);
     o_src_imm   : out  std_logic;
     o_alu_op    : out  std_logic_vector(ALUOP_WIDTH-1 downto 0);
-    o_rd_addr : out std_logic_vector(REG_WIDTH-1 downto 0)
+    o_rd_addr   : out std_logic_vector(REG_WIDTH-1 downto 0);
+    o_pc        : out std_logic_vector(XLEN-1 downto 0)
     );
 end entity pipeline_id;
 
@@ -125,6 +127,7 @@ begin
             o_src_imm <= '0';
             o_alu_op <= (others => '0');
             o_rd_addr <= (others => '0');
+            o_pc <= (others => '0');
         elsif rising_edge(i_clk) then
             o_branch <= branch_temp;
             o_jump <= jump_temp;
@@ -137,6 +140,7 @@ begin
             o_src_imm <= src_imm_temp;
             o_alu_op <= alu_op_temp;
             o_rd_addr <= rd_addr_temp;
+            o_pc <= i_pc;
         end if;
     end process;
 

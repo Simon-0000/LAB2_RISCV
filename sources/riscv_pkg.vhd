@@ -19,7 +19,7 @@ package riscv_pkg is
   -- MAIN PARAMETERS
   ------------------------------------------------------------------------------
   constant XLEN      : positive := 32;
-  constant DEPTH     : positive := 10;
+  constant DEPTH     : positive := 9;
   constant BYTE      : positive := 8;
   constant ADDR_INCR : positive := integer(XLEN / BYTE);
   constant LSB       : natural  := integer(ceil(log2(real(XLEN / BYTE))));
@@ -189,6 +189,7 @@ package riscv_pkg is
     i_wb        : in  std_logic;
     i_addr_w    : in  std_logic_vector(REG_WIDTH-1 downto 0);
     i_data_w    : in  std_logic_vector(XLEN-1 downto 0);
+    i_pc        : in std_logic_vector(XLEN-1 downto 0);
 
     o_data_ra   : out std_logic_vector(XLEN-1 downto 0);
     o_data_rb   : out std_logic_vector(XLEN-1 downto 0);
@@ -202,8 +203,80 @@ package riscv_pkg is
     o_imm       : out  std_logic_vector(XLEN-1 downto 0);
     o_src_imm   : out  std_logic;
     o_alu_op    : out  std_logic_vector(ALUOP_WIDTH-1 downto 0);
-    o_rd_addr : out std_logic_vector(REG_WIDTH-1 downto 0)
+    o_rd_addr   : out std_logic_vector(REG_WIDTH-1 downto 0);
+    o_pc        : out std_logic_vector(XLEN-1 downto 0)
     );
   end component;
 
+  component pipeline_ex is
+    port (
+    i_rstn : in std_logic;
+    i_clk : in std_logic;
+    i_rs1_data   : in std_logic_vector(XLEN-1 downto 0);
+    i_rs2_data   : in std_logic_vector(XLEN-1 downto 0);
+    i_branch    : in  std_logic;  
+    i_jump      : in  std_logic;  
+    i_arith     : in  std_logic;                       
+    i_sign      : in  std_logic;
+    i_imm       : in  std_logic_vector(XLEN-1 downto 0);
+    i_src_imm   : in  std_logic;
+    i_alu_op    : in  std_logic_vector(ALUOP_WIDTH-1 downto 0);
+    i_pc        : in  std_logic_vector(XLEN-1 downto 0);
+    i_rd_addr   : in std_logic_vector(REG_WIDTH-1 downto 0);
+    i_rw        : in  std_logic;
+    i_we        : in  std_logic;
+    i_wb        : in std_logic;
+
+    o_pc_transfert : out std_logic;
+    o_alu_result : out std_logic_vector(XLEN-1 downto 0);
+    o_store_data : out std_logic_vector(XLEN-1 downto 0);
+    o_pc_target :  out  std_logic_vector(XLEN-1 downto 0);
+    o_rd_addr   : out std_logic_vector(REG_WIDTH-1 downto 0);
+    o_rw        : out  std_logic;
+    o_we        : out  std_logic;
+    o_wb        : out std_logic
+    );
+  end component;
+
+
+  component pipeline_me is
+    port (
+    i_rstn  : in std_logic;
+    i_clk   : in std_logic;
+
+    i_store_data    : in std_logic_vector(XLEN-1 downto 0);
+    i_rw            : in  std_logic;
+    i_we            : in  std_logic;
+    i_alu_result    : in std_logic_vector(XLEN-1 downto 0);
+    i_wb            : in  std_logic;
+    i_rd_addr       : in std_logic_vector(REG_WIDTH-1 downto 0);
+
+    o_load_data     : out std_logic_vector(XLEN-1 downto 0);
+    o_alu_result    : out std_logic_vector(XLEN-1 downto 0);
+    o_rw            : out  std_logic;
+    o_wb            : out std_logic;
+    o_rd_addr       : out std_logic_vector(REG_WIDTH-1 downto 0);
+    
+    --memory interface
+    o_b_en    : out  std_logic;
+    o_b_we    : out  std_logic;
+    o_b_addr  : out  std_logic_vector(DEPTH-1 downto 0);
+    o_b_write : out  std_logic_vector(XLEN-1 downto 0);
+    i_b_read  : in std_logic_vector(XLEN-1 downto 0)
+    );
+  end component;
+
+  component pipeline_wb is
+    port (
+    i_rd_addr       : in std_logic_vector(REG_WIDTH-1 downto 0);
+    i_rw            : in  std_logic;
+    i_load_data     : in std_logic_vector(XLEN-1 downto 0);
+    i_alu_result    : in std_logic_vector(XLEN-1 downto 0);
+    i_wb            : in std_logic;
+
+    o_rd_addr   : out std_logic_vector(REG_WIDTH-1 downto 0);
+    o_rd_data   : out std_logic_vector(XLEN-1 downto 0);
+    o_wb        : out std_logic
+    );
+  end component;
 end package riscv_pkg;
