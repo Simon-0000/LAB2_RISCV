@@ -49,6 +49,8 @@ end entity pipeline_ex;
 architecture beh of pipeline_ex is
 signal alu_second_input : std_logic_vector(XLEN-1 downto 0);
 signal alu_result_temp : std_logic_vector(XLEN-1 downto 0);
+signal pc_target_temp : std_logic_vector(XLEN-1 downto 0);
+signal pc_transfert_temp : std_logic;
 begin
     alu_second_input <= i_rs2_data when i_src_imm = '0' else i_imm;
 
@@ -71,9 +73,9 @@ begin
         i_b    => i_pc,
         i_sign => i_sign,
         i_sub  => '0',
-        o_sum  => o_pc_target);
+        o_sum  => pc_target_temp);
     
-    o_pc_transfert <= '1' when i_jump = '1' or (i_branch = '1' and alu_result_temp = x"00000000") else '0';
+    pc_transfert_temp <= '1' when i_jump = '1' or (i_branch = '1' and alu_result_temp = x"00000000") else '0';
     
     process(i_clk, i_rstn)
     begin
@@ -84,6 +86,8 @@ begin
             o_rw <= '0';
             o_we <= '0';
             o_wb <= '0';
+            o_pc_target <= (others => '0');
+            o_pc_transfert <= '0';
         elsif rising_edge(i_clk) then
             o_store_data <= i_rs2_data;
             o_alu_result <= alu_result_temp;
@@ -91,6 +95,8 @@ begin
             o_rw <= i_rw;
             o_we <= i_we;
             o_wb <= i_wb;
+            o_pc_target <= pc_target_temp;
+            o_pc_transfert <= pc_transfert_temp;
         end if;
     end process;
 
