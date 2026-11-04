@@ -28,8 +28,6 @@ architecture beh of riscv_core is
 
 
 -- IF
-signal transfert_temp : std_logic := '0';
-signal target_temp : std_logic_vector(XLEN-1 downto 0);
 signal pc_temp_if_id : std_logic_vector(XLEN-1 downto 0);
 signal imem_read_temp : std_logic_vector(XLEN-1 downto 0);
 
@@ -84,8 +82,8 @@ begin
         i_clk => i_clk,
 
         i_stall => '0', --TODO Change that
-        i_transfert => transfert_temp,
-        i_target => target_temp,
+        i_transfert => pc_transfert_temp,
+        i_target => pc_target_temp,
         i_flush => '0', --TODO Change that
 
         o_pc => pc_temp_if_id,

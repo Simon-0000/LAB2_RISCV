@@ -26,7 +26,6 @@ entity pipeline_wb is
     o_rd_addr   : out std_logic_vector(REG_WIDTH-1 downto 0);
     o_rd_data   : out std_logic_vector(XLEN-1 downto 0);
     o_wb        : out std_logic
-
     );
 end entity pipeline_wb;
 
