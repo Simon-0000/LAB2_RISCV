@@ -61,7 +61,7 @@ MEM0 : entity work.dpm
     WIDTH => 32,
     DEPTH => 9,
     RESET => 16#00000000#,
-    INIT  => "riscv_basic.mem")
+    INIT  => "../asm/riscv_basic.mem")
   port map (
     -- Port A
     i_a_clk   => clk,          -- Clock
@@ -82,8 +82,8 @@ MEM0 : entity work.dpm
 );
 
 
-imem_addr_div4 <= imem_addr srl 2;     --the memory is only word adressable and not byte so divide the instruction adress by 4
-dmem_addr_div4 <= dmem_addr srl 2;     
+imem_addr_div4 <= imem_addr;  -- srl 2; Already done directly in the if     --the memory is only word adressable and not byte so divide the instruction adress by 4
+dmem_addr_div4 <= dmem_addr;  -- srl 2;     
 
 DUT : entity work.riscv_core 
 port map(

@@ -1,0 +1,13 @@
+catch {quit -sim}
+cd [file dirname [info script]]
+
+set work "work"
+set srcD "../sources"
+
+vmap -c
+vlib $work
+vmap work $work
+
+vcom -2008 -work work $srcD/riscv_pkg.vhd
+vcom -2008 -work work $srcD/riscv_half_adder.vhd
+vcom -2008 -work work $srcD/riscv_full_adder.vhd

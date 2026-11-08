@@ -158,9 +158,6 @@ package riscv_pkg is
 
   --Pipeline stages
   component pipeline_if is
-    generic (
-        DEPTH : integer := 10
-    );
     port (
     i_rstn : in std_logic;
     i_clk : in std_logic;
