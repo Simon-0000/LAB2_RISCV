@@ -31,6 +31,7 @@ architecture beh of riscv_alu is
   signal shifter_res : unsigned(XLEN-1 downto 0);
   signal adder_res   : std_logic_vector(XLEN downto 0);
   signal slt_res     : std_logic_vector(XLEN-1 downto 0);
+  signal do_sub      : std_logic;
 
 begin
 
@@ -53,6 +54,7 @@ begin
   ------------------------------------------------------------------------------
   -- ADDER
   ------------------------------------------------------------------------------
+  do_sub <= '1' when i_opcode = ALUOP_SLT else i_arith;
   u_adder : riscv_adder
     generic map (
       N => XLEN)
@@ -60,7 +62,7 @@ begin
       i_a    => i_src1,
       i_b    => i_src2,
       i_sign => i_sign,
-      i_sub  => i_arith,
+      i_sub  => do_sub,
       o_sum  => adder_res);
 
   slt_res(XLEN-1 downto 1) <= (others => '0');
