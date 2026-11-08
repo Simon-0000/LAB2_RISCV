@@ -60,7 +60,7 @@ begin
         i_arith => i_arith,
         i_sign  => i_sign,
         i_opcode => i_alu_op,
-        i_shamt => i_imm(4 downto 0),
+        i_shamt => alu_second_input(4 downto 0),
         i_src1 => i_rs1_data,
         i_src2 => alu_second_input,
         o_res => alu_result_temp

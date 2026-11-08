@@ -61,7 +61,7 @@ MEM0 : entity work.dpm
     WIDTH => 32,
     DEPTH => 9,
     RESET => 16#00000000#,
-    INIT  => "../asm/riscv_fibo.mem")
+    INIT  => "../asm/riscv_basic.mem")
   port map (
     -- Port A
     i_a_clk   => clk,          -- Clock

@@ -26,5 +26,10 @@ vcom -2008 -work work $srcD/riscv_core.vhd
 vcom -2008 -work work $srcD/*_tb.vhd
 
 vsim work.$tb
-add wave *
+
+if {[info exists wave_file]} {
+    do $wave_file
+} else {
+    add wave *
+}
 run -all

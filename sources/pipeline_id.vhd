@@ -91,9 +91,6 @@ begin
     funct3 <= i_imem_read(14 downto 12);
     funct7 <= i_imem_read(31 downto 25);
 
-    o_addr_ra <= rs1_addr;
-    o_addr_rb <= rs2_addr;
-
     -- Decode
     rd_addr_temp <= i_imem_read(11 downto 7);
     jump_temp <= '1' when opcode = JAL_OPCODE or opcode = JALR_OPCODE else '0';
