@@ -91,6 +91,9 @@ begin
     funct3 <= i_imem_read(14 downto 12);
     funct7 <= i_imem_read(31 downto 25);
 
+    o_addr_ra <= rs1_addr;
+    o_addr_rb <= rs2_addr;
+
     -- Decode
     rd_addr_temp <= i_imem_read(11 downto 7);
     jump_temp <= '1' when opcode = JAL_OPCODE or opcode = JALR_OPCODE else '0';
@@ -102,7 +105,10 @@ begin
     
     wb_temp <= '1' when not (opcode = BEQ_OPCODE or opcode = SW_OPCODE) else '0';
     
-    arith_temp <= funct7(5);
+    arith_temp <= '1' when (opcode = BEQ_OPCODE) or 
+                           (opcode = ADD_SUB_SLL_SLT_SLTU_XOR_SRL_SRA_OR_AND_OPCODE and funct7(5) = '1') or
+                           (opcode = ADDI_SLTI_SLTIU_XORI_ORI_ANDI_SLLI_SRLI_SRAI_OPCODE and funct3 = "101" and funct7(5) = '1')
+                  else '0';
     sign_temp <= '0' when funct3 = "011" and (opcode = ADDI_SLTI_SLTIU_XORI_ORI_ANDI_SLLI_SRLI_SRAI_OPCODE or opcode = ADD_SUB_SLL_SLT_SLTU_XOR_SRL_SRA_OR_AND_OPCODE) else '1';
     
     with opcode select
@@ -113,7 +119,27 @@ begin
                 (31 downto 12 => i_imem_read(31)) & i_imem_read(31 downto 20) when JALR_OPCODE | LW_OPCODE | ADDI_SLTI_SLTIU_XORI_ORI_ANDI_SLLI_SRLI_SRAI_OPCODE,
                 (others => '0') when others;
     src_imm_temp <= '1' when opcode = ADDI_SLTI_SLTIU_XORI_ORI_ANDI_SLLI_SRLI_SRAI_OPCODE or opcode = JALR_OPCODE or opcode = LUI_OPCODE or opcode = SW_OPCODE or opcode = LW_OPCODE else '0';
-    alu_op_temp <= funct3;
+    process(all)
+    begin
+        case opcode is
+            when LW_OPCODE | SW_OPCODE =>
+                alu_op_temp <= ALUOP_ADD;
+            when LUI_OPCODE =>
+                alu_op_temp <= ALUOP_OTHER;
+            when others =>
+                case funct3 is
+                    when "000"  => alu_op_temp <= ALUOP_ADD;
+                    when "001"  => alu_op_temp <= ALUOP_SL;
+                    when "010"  => alu_op_temp <= ALUOP_SLT;
+                    when "011"  => alu_op_temp <= ALUOP_SLT;
+                    when "100"  => alu_op_temp <= ALUOP_XOR;
+                    when "101"  => alu_op_temp <= ALUOP_SR;
+                    when "110"  => alu_op_temp <= ALUOP_OR;
+                    when "111"  => alu_op_temp <= ALUOP_AND;
+                    when others => alu_op_temp <= ALUOP_ADD;
+                end case;
+        end case;
+    end process;
 
 
     process(i_clk, i_rstn)
@@ -131,6 +157,8 @@ begin
             o_alu_op <= (others => '0');
             o_rd_addr <= (others => '0');
             o_pc <= (others => '0');
+            o_addr_ra <= (others => '0');
+            o_addr_rb <= (others => '0');
         elsif rising_edge(i_clk) then
             if i_flush = '1' then
                 o_branch <= '0';
@@ -145,6 +173,8 @@ begin
                 o_alu_op <= (others => '0');
                 o_rd_addr <= (others => '0');
                 o_pc <= (others => '0');
+                o_addr_ra <= (others => '0');
+                o_addr_rb <= (others => '0');
             elsif i_stall = '0' then
                 o_branch <= branch_temp;
                 o_jump <= jump_temp;
@@ -158,6 +188,8 @@ begin
                 o_alu_op <= alu_op_temp;
                 o_rd_addr <= rd_addr_temp;
                 o_pc <= i_pc;
+                o_addr_ra <= rs1_addr;
+                o_addr_rb <= rs2_addr;
             end if;
         end if;
     end process;
