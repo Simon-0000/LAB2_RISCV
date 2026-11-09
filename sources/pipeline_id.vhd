@@ -68,16 +68,17 @@ signal imm_temp    : std_logic_vector(XLEN-1 downto 0);
 signal src_imm_temp: std_logic;
 signal alu_op_temp : std_logic_vector(ALUOP_WIDTH-1 downto 0);
 signal rd_addr_temp : std_logic_vector(REG_WIDTH-1 downto 0);
-
+signal rf_addr_ra : std_logic_vector(REG_WIDTH-1 downto 0);
+signal rf_addr_rb : std_logic_vector(REG_WIDTH-1 downto 0);
 begin
     rf:riscv_rf
     port map (
         i_clk => i_clk ,
         i_rstn => i_rstn ,
         i_we => i_wb ,
-        i_addr_ra => rs1_addr ,
+        i_addr_ra => rf_addr_ra ,
         o_data_ra => o_data_ra ,
-        i_addr_rb => rs2_addr ,
+        i_addr_rb => rf_addr_rb ,
         o_data_rb => o_data_rb ,
         i_addr_w => i_addr_w ,
         i_data_w => i_data_w 
@@ -91,6 +92,8 @@ begin
     funct3 <= i_imem_read(14 downto 12);
     funct7 <= i_imem_read(31 downto 25);
 
+    rf_addr_ra <= o_addr_ra when i_stall = '1' else rs1_addr;
+    rf_addr_rb <= o_addr_rb when i_stall = '1' else rs2_addr;
     -- Decode
     rd_addr_temp <= i_imem_read(11 downto 7);
     jump_temp <= '1' when opcode = JAL_OPCODE or opcode = JALR_OPCODE else '0';
