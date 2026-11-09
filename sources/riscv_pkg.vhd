@@ -226,6 +226,7 @@ package riscv_pkg is
     i_rw        : in  std_logic;
     i_we        : in  std_logic;
     i_wb        : in std_logic;
+    i_stall : in std_logic;
 
     o_pc_transfert : out std_logic;
     o_alu_result : out std_logic_vector(XLEN-1 downto 0);

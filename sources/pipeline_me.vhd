@@ -49,17 +49,16 @@ begin
     o_b_en <= '1' when i_we = '1' or  i_rw = '1' else '0';
     o_b_we <= i_we;
     o_b_addr <= i_alu_result(DEPTH + 1 downto 2);
+    o_load_data <= i_b_read;
 
     process(i_clk, i_rstn)
     begin
         if i_rstn = '0' then
-            o_load_data <= (others => '0');
             o_alu_result <= (others => '0');
             o_wb <= '0';
             o_rw <= '0';
             o_rd_addr <= (others => '0');
         elsif rising_edge(i_clk) then
-            o_load_data <= i_b_read;
             o_alu_result <= i_alu_result;
             o_wb <= i_wb;
             o_rw <= i_rw;

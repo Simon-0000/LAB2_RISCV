@@ -33,6 +33,7 @@ entity pipeline_ex is
     i_rw        : in std_logic;
     i_we        : in std_logic;
     i_wb        : in std_logic;
+    i_stall     : in std_logic;
 
     o_pc_transfert : out std_logic;
     o_alu_result : out std_logic_vector(XLEN-1 downto 0);
@@ -95,9 +96,9 @@ begin
                 o_alu_result <= alu_result_temp;
             end if;
             o_rd_addr <= i_rd_addr;
-            o_rw <= i_rw;
-            o_we <= i_we;
-            o_wb <= i_wb;
+            o_rw <= i_rw and not i_stall;
+            o_we <= i_we and not i_stall;
+            o_wb <= i_wb and not i_stall;
         end if;
     end process;
 end architecture beh;

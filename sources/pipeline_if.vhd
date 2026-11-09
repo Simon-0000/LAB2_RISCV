@@ -37,7 +37,7 @@ end entity pipeline_if;
 
 architecture beh of pipeline_if is
 signal pc_temp : std_logic_vector(XLEN-1 downto 0);
-
+signal flush_r : std_logic;
 begin
     pc:riscv_pc
     generic map (
@@ -52,18 +52,18 @@ begin
       o_pc => pc_temp
     );
     o_a_addr <= pc_temp(DEPTH + 1 downto 2); 
-    
+    o_imem_read <= x"00000013" when flush_r = '1' else i_a_read;
+        
     process(i_clk, i_rstn)
     begin
         if i_rstn = '0' then
-            o_imem_read <= (others => '0');
-            o_pc <= (others => '0');
+            o_pc    <= (others => '0');
+            flush_r <= '0';
         elsif rising_edge(i_clk) then
+            flush_r <= i_flush;
             if i_flush = '1' then
-                o_imem_read <= (others => '0');
                 o_pc <= (others => '0');
             elsif i_stall = '0' then
-                o_imem_read <= i_a_read;
                 o_pc <= pc_temp;
             end if;
         end if;

@@ -80,8 +80,7 @@ signal stall : std_logic;
 begin
 
     -- MEMORY
-    o_imem_en <= '1';
-
+    o_imem_en <= not stall; 
     -- IF
     if_stage:pipeline_if 
     port map (
@@ -152,6 +151,7 @@ begin
         i_rw => rw_temp_id_ex,
         i_we => we_temp_id_ex,
         i_wb => wb_temp_id_ex,
+        i_stall => stall,
 
         o_pc_transfert => pc_transfert_temp_ex_if,
         o_alu_result => alu_result_temp_ex_me,
@@ -162,7 +162,8 @@ begin
         o_we => we_temp_ex_me,
         o_wb => wb_temp_ex_me
     );
-    flush_if_and_id<=pc_transfert_temp_ex_if;
+
+    flush_if_and_id <= pc_transfert_temp_ex_if and not stall; 
 
     -- ME
     me_stage:pipeline_me
