@@ -114,8 +114,7 @@ begin
     
     arith_temp <= '1' when (opcode = BEQ_OPCODE) or 
                            (opcode = ADD_SUB_SLL_SLT_SLTU_XOR_SRL_SRA_OR_AND_OPCODE and funct7(5) = '1') or
-                           (opcode = ADDI_SLTI_SLTIU_XORI_ORI_ANDI_SLLI_SRLI_SRAI_OPCODE and funct3 = "101" and funct7(5) = '1') or
-                           (opcode = ESWP_OPCODE and eswp_big_endian_temp = '1') -- when arith is 1: big to little, when arith is 0: little to big
+                           (opcode = ADDI_SLTI_SLTIU_XORI_ORI_ANDI_SLLI_SRLI_SRAI_OPCODE and funct3 = "101" and funct7(5) = '1')
                   else '0';
     sign_temp <= '0' when (funct3 = "011" and (opcode = ADDI_SLTI_SLTIU_XORI_ORI_ANDI_SLLI_SRLI_SRAI_OPCODE or opcode = ADD_SUB_SLL_SLT_SLTU_XOR_SRL_SRA_OR_AND_OPCODE)) or
                             (opcode = ESWP_OPCODE and eswp_uses_imm_temp = '0') 

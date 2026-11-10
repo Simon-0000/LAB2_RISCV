@@ -84,7 +84,7 @@ begin
       when ALUOP_XOR  => o_res <= i_src1 xor i_src2;             -- XOR[I]
       when ALUOP_OR   => o_res <= i_src1 or i_src2;              -- OR[I]
       when ALUOP_AND  => o_res <= i_src1 and i_src2;             -- AND[I]
-      when ALUOP_ESWP => o_res(XLEN-1 downto 0) <= i_src1;                        -- ESWP
+      when ALUOP_ESWP => o_res <= eswp_input xor (XLEN-1 downto 0 => '0'); -- ESWP
       when others     => o_res <= i_src2;                        -- Default
     end case;
   end process p_res;
