@@ -11,4 +11,4 @@ foreach file (*.S)
     echo "Compiling $file ..."
     make riscv BENCHMARK=$file
 end
-cd ..
+cd ../scripts
