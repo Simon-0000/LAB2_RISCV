@@ -27,14 +27,23 @@ use     std.textio.all;
 use     std.env.all;
 
 library work;
-use     work.all;
+use work.riscv_pkg.all;
 
 entity riscv_core_tb is 
+  generic (
+    PROGRAM_NAME : string := "basic"
+  );
 end riscv_core_tb;
 
 architecture tb of riscv_core_tb is
 
-constant DEPTH : integer := 9;
+constant FILE_NAME : string := "../sources/tb_values/riscv_core_" & PROGRAM_NAME & "_tb_values.txt";
+constant MEM_INIT_FILE : string := "../asm/riscv_" & PROGRAM_NAME & ".mem";
+constant NBR_OF_PERIODS_TO_RUN : integer := 512;
+
+file file_vector : text open read_mode is FILE_NAME;
+
+
   
 signal	clk		: std_logic := '0';
 signal	rstn		: std_logic := '0';
@@ -47,7 +56,17 @@ signal dmem_en : std_logic;
 signal dmem_we : std_logic;
 signal dmem_addr : std_logic_vector(DEPTH-1 downto 0);
 signal dmem_read : std_logic_vector(31 downto 0);
-signal dmem_write : std_logic_vector(31 downto 0);
+signal dmem_write : std_logic_vector(31 downto 0) := (others => '0');
+
+signal mem_b_en   : std_logic;
+signal mem_b_we   : std_logic;
+signal mem_b_addr : std_logic_vector(DEPTH-1 downto 0);
+
+signal tb_is_validating : std_logic := '0';
+signal tb_done : std_logic := '0';
+
+signal tb_dmem_addr : std_logic_vector(DEPTH-1 downto 0) := (others => '0');
+
 
 signal imem_addr_div4 : std_logic_vector(DEPTH-1 downto 0);
 signal dmem_addr_div4 : std_logic_vector(DEPTH-1 downto 0);
@@ -56,12 +75,16 @@ constant PERIOD   : time := 100 ns;
 
 begin
 
+mem_b_en   <= dmem_en when tb_is_validating = '0' else '1';
+mem_b_we   <= dmem_we when tb_is_validating = '0' else '0';
+mem_b_addr <= dmem_addr_div4 when tb_is_validating = '0' else tb_dmem_addr;
+
 MEM0 : entity work.dpm 
   generic map (
     WIDTH => 32,
     DEPTH => 9,
     RESET => 16#00000000#,
-    INIT  => "../asm/riscv_fibo.mem")
+    INIT  => MEM_INIT_FILE)
   port map (
     -- Port A
     i_a_clk   => clk,          -- Clock
@@ -74,16 +97,16 @@ MEM0 : entity work.dpm
     -- Port B
     i_b_clk   => clk,          -- Clock
     i_b_rstn  => rstn,           -- Reset Address
-    i_b_en    => dmem_en,            -- Port enable
-    i_b_we    => dmem_we,                -- Write enable
-    i_b_addr  => dmem_addr_div4(8 downto 0),      -- Address port  --Mettre adresse initiale a 1000 kb
+    i_b_en    => mem_b_en,            -- Port enable
+    i_b_we    => mem_b_we,                -- Write enable
+    i_b_addr  => mem_b_addr,      -- Address port  --Mettre adresse initiale a 1000 kb
     i_b_write => dmem_write,     -- Data write port
     o_b_read  => dmem_read    	 -- Data read port
 );
 
 
-imem_addr_div4 <= imem_addr;  -- srl 2; Already done directly in the if     --the memory is only word adressable and not byte so divide the instruction adress by 4
-dmem_addr_div4 <= dmem_addr;  -- srl 2;     
+imem_addr_div4 <= imem_addr;
+dmem_addr_div4 <= dmem_addr;
 
 DUT : entity work.riscv_core 
 port map(
@@ -104,7 +127,44 @@ port map(
 	o_tdo => open
 );
 	
-clk <= not clk after PERIOD/2 ;
 rstn <= '1' after 2*PERIOD;
+clk <= not clk after PERIOD/2 when tb_done = '0' else clk;
+
+p_main : process
+  variable expected_mem : std_logic_vector(XLEN-1 downto 0) := (others=>'0');
+  variable error_count : integer := 0;
+  variable line_buffer : line;
+  variable mem_counter : unsigned(DEPTH-1 downto 0) := to_unsigned(2**DEPTH - 1, DEPTH);
+  begin
+    report "BEGIN BASIC CORE SIMULATION";
+    wait for NBR_OF_PERIODS_TO_RUN*PERIOD;
+    wait for PERIOD/10; -- to offset periods for writes and reads to MEM vars
+    tb_is_validating <= '1';
+    
+while not endfile(file_vector) loop
+      
+      readline(file_vector, line_buffer);
+      hread(line_buffer, expected_mem);
+      tb_dmem_addr <= std_logic_vector(mem_counter);
+      wait for PERIOD;
+      
+      if dmem_read /= expected_mem then
+        error_count := error_count + 1;
+        report "MEM[" & to_string(to_integer(mem_counter)) & "] = 0x" & to_hstring(dmem_read) & " (" & to_string(to_integer(signed(dmem_read))) & ") but should be = 0x" & to_hstring(expected_mem) & " (" & to_string(to_integer(unsigned(expected_mem))) & ")" severity WARNING;
+      else
+        report "MEM[" & to_string(to_integer(mem_counter)) & "] = 0x" & to_hstring(dmem_read) & " (" & to_string(to_integer(signed(dmem_read))) & ")" severity NOTE;
+      end if;
+      
+      mem_counter := mem_counter - 1;
+    end loop;
+
+  if error_count = 0 then
+    report "BASIC CORE SIMULATION ENDS, SUCCESS";
+  else
+    report "BASIC CORE SIMULATION ENDS, FAILED WITH " & to_string(error_count) & " ERRORS" severity ERROR;
+  end if;
+  tb_done <= '1';
+  wait;
+  end process p_main;
   
 end architecture tb;

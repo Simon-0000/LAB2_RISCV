@@ -4,6 +4,10 @@ cd [file dirname [info script]]
 set work "work"
 set srcD "../sources"
 
+if {![info exists tb_generics]} {
+    set tb_generics ""
+}
+
 vmap -c
 vlib $work
 vmap work $work
@@ -25,7 +29,7 @@ vcom -2008 -work work $srcD/data_forwarding_handler.vhd
 vcom -2008 -work work $srcD/riscv_core.vhd
 vcom -2008 -work work $srcD/*_tb.vhd
 
-vsim work.$tb
+eval vsim $tb_generics work.$tb
 
 if {[info exists wave_file]} {
     do $wave_file
