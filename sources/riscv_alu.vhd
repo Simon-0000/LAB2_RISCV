@@ -32,8 +32,11 @@ architecture beh of riscv_alu is
   signal adder_res   : std_logic_vector(XLEN downto 0);
   signal slt_res     : std_logic_vector(XLEN-1 downto 0);
   signal do_sub      : std_logic;
+  signal eswp_input  : std_logic_vector(XLEN-1 downto 0);
 
 begin
+
+  eswp_input <= i_src1 when i_sign = '0' else i_src2;
 
   ------------------------------------------------------------------------------
   --  SHIFTER
@@ -81,6 +84,7 @@ begin
       when ALUOP_XOR  => o_res <= i_src1 xor i_src2;             -- XOR[I]
       when ALUOP_OR   => o_res <= i_src1 or i_src2;              -- OR[I]
       when ALUOP_AND  => o_res <= i_src1 and i_src2;             -- AND[I]
+      when ALUOP_ESWP => o_res(XLEN-1 downto 0) <= i_src1;                        -- ESWP
       when others     => o_res <= i_src2;                        -- Default
     end case;
   end process p_res;

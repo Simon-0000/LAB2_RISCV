@@ -70,6 +70,10 @@ signal alu_op_temp : std_logic_vector(ALUOP_WIDTH-1 downto 0);
 signal rd_addr_temp : std_logic_vector(REG_WIDTH-1 downto 0);
 signal rf_addr_ra : std_logic_vector(REG_WIDTH-1 downto 0);
 signal rf_addr_rb : std_logic_vector(REG_WIDTH-1 downto 0);
+
+signal eswp_big_endian_temp : std_logic;  
+signal eswp_uses_imm_temp : std_logic;  
+
 begin
     rf:riscv_rf
     port map (
@@ -92,6 +96,9 @@ begin
     funct3 <= i_imem_read(14 downto 12);
     funct7 <= i_imem_read(31 downto 25);
 
+    eswp_big_endian_temp <= funct3(0);
+    eswp_uses_imm_temp <= funct3(funct3'length-1);
+
     rf_addr_ra <= o_addr_ra when i_stall = '1' else rs1_addr;
     rf_addr_rb <= o_addr_rb when i_stall = '1' else rs2_addr;
     -- Decode
@@ -107,18 +114,22 @@ begin
     
     arith_temp <= '1' when (opcode = BEQ_OPCODE) or 
                            (opcode = ADD_SUB_SLL_SLT_SLTU_XOR_SRL_SRA_OR_AND_OPCODE and funct7(5) = '1') or
-                           (opcode = ADDI_SLTI_SLTIU_XORI_ORI_ANDI_SLLI_SRLI_SRAI_OPCODE and funct3 = "101" and funct7(5) = '1')
+                           (opcode = ADDI_SLTI_SLTIU_XORI_ORI_ANDI_SLLI_SRLI_SRAI_OPCODE and funct3 = "101" and funct7(5) = '1') or
+                           (opcode = ESWP_OPCODE and eswp_big_endian_temp = '1') -- when arith is 1: big to little, when arith is 0: little to big
                   else '0';
-    sign_temp <= '0' when funct3 = "011" and (opcode = ADDI_SLTI_SLTIU_XORI_ORI_ANDI_SLLI_SRLI_SRAI_OPCODE or opcode = ADD_SUB_SLL_SLT_SLTU_XOR_SRL_SRA_OR_AND_OPCODE) else '1';
+    sign_temp <= '0' when (funct3 = "011" and (opcode = ADDI_SLTI_SLTIU_XORI_ORI_ANDI_SLLI_SRLI_SRAI_OPCODE or opcode = ADD_SUB_SLL_SLT_SLTU_XOR_SRL_SRA_OR_AND_OPCODE)) or
+                            (opcode = ESWP_OPCODE and eswp_uses_imm_temp = '0') 
+                        else '1';
     
     with opcode select
     imm_temp <= i_imem_read(31 downto 12) & x"000" when LUI_OPCODE,
                 (31 downto 21 => i_imem_read(31)) & i_imem_read(31) & i_imem_read(19 downto 12) & i_imem_read(20) & i_imem_read(30 downto 21) & '0' when JAL_OPCODE,
                 (31 downto 13 => i_imem_read(31)) & i_imem_read(31) & i_imem_read(7) & i_imem_read(30 downto 25) & i_imem_read(11 downto 8) & '0' when BEQ_OPCODE,
                 (31 downto 12 => i_imem_read(31)) & i_imem_read(31 downto 25) & i_imem_read(11 downto 7) when SW_OPCODE,
-                (31 downto 12 => i_imem_read(31)) & i_imem_read(31 downto 20) when JALR_OPCODE | LW_OPCODE | ADDI_SLTI_SLTIU_XORI_ORI_ANDI_SLLI_SRLI_SRAI_OPCODE,
+                (31 downto 12 => i_imem_read(31)) & i_imem_read(31 downto 20) when JALR_OPCODE | LW_OPCODE | ADDI_SLTI_SLTIU_XORI_ORI_ANDI_SLLI_SRLI_SRAI_OPCODE | ESWP_OPCODE,
                 (others => '0') when others;
-    src_imm_temp <= '1' when opcode = ADDI_SLTI_SLTIU_XORI_ORI_ANDI_SLLI_SRLI_SRAI_OPCODE or opcode = JALR_OPCODE or opcode = LUI_OPCODE or opcode = SW_OPCODE or opcode = LW_OPCODE else '0';
+    src_imm_temp <= '1' when opcode = ADDI_SLTI_SLTIU_XORI_ORI_ANDI_SLLI_SRLI_SRAI_OPCODE or opcode = JALR_OPCODE or opcode = LUI_OPCODE or opcode = SW_OPCODE or opcode = LW_OPCODE or opcode = ESWP_OPCODE else '0';
+    
     process(all)
     begin
         case opcode is
@@ -126,6 +137,8 @@ begin
                 alu_op_temp <= ALUOP_ADD;
             when LUI_OPCODE =>
                 alu_op_temp <= ALUOP_OTHER;
+            when ESWP_OPCODE =>
+                alu_op_temp <= ALUOP_ESWP;
             when others =>
                 case funct3 is
                     when "000"  => alu_op_temp <= ALUOP_ADD;

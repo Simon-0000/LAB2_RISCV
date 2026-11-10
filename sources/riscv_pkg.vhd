@@ -54,6 +54,7 @@ package riscv_pkg is
   constant SW_OPCODE : std_logic_vector := "0100011";
   constant ADDI_SLTI_SLTIU_XORI_ORI_ANDI_SLLI_SRLI_SRAI_OPCODE : std_logic_vector := "0010011";
   constant ADD_SUB_SLL_SLT_SLTU_XOR_SRL_SRA_OR_AND_OPCODE : std_logic_vector := "0110011";
+  constant ESWP_OPCODE : std_logic_vector := "1010101";
 
 
 
@@ -67,15 +68,16 @@ package riscv_pkg is
   ------------------------------------------------------------------------------
   -- ALU
   ------------------------------------------------------------------------------
-  constant ALUOP_WIDTH : natural := 3;
-  constant ALUOP_ADD   : std_logic_vector(ALUOP_WIDTH-1 downto 0) := "000";
-  constant ALUOP_SL    : std_logic_vector(ALUOP_WIDTH-1 downto 0) := "001";
-  constant ALUOP_SR    : std_logic_vector(ALUOP_WIDTH-1 downto 0) := "010";
-  constant ALUOP_SLT   : std_logic_vector(ALUOP_WIDTH-1 downto 0) := "011";
-  constant ALUOP_XOR   : std_logic_vector(ALUOP_WIDTH-1 downto 0) := "100";
-  constant ALUOP_OR    : std_logic_vector(ALUOP_WIDTH-1 downto 0) := "101";
-  constant ALUOP_AND   : std_logic_vector(ALUOP_WIDTH-1 downto 0) := "110";
-  constant ALUOP_OTHER : std_logic_vector(ALUOP_WIDTH-1 downto 0) := "111";
+  constant ALUOP_WIDTH : natural := 4;
+  constant ALUOP_ADD   : std_logic_vector(ALUOP_WIDTH-1 downto 0) := "0000";
+  constant ALUOP_SL    : std_logic_vector(ALUOP_WIDTH-1 downto 0) := "0001";
+  constant ALUOP_SR    : std_logic_vector(ALUOP_WIDTH-1 downto 0) := "0010";
+  constant ALUOP_SLT   : std_logic_vector(ALUOP_WIDTH-1 downto 0) := "0011";
+  constant ALUOP_XOR   : std_logic_vector(ALUOP_WIDTH-1 downto 0) := "0100";
+  constant ALUOP_OR    : std_logic_vector(ALUOP_WIDTH-1 downto 0) := "0101";
+  constant ALUOP_AND   : std_logic_vector(ALUOP_WIDTH-1 downto 0) := "0110";
+  constant ALUOP_ESWP  : std_logic_vector(ALUOP_WIDTH-1 downto 0) := "0111";
+  constant ALUOP_OTHER : std_logic_vector(ALUOP_WIDTH-1 downto 0) := "1000";
 
   ------------------------------------------------------------------------------
   -- COMPONENTS
