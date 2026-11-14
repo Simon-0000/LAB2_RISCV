@@ -172,27 +172,7 @@ begin
             o_addr_ra <= (others => '0');
             o_addr_rb <= (others => '0');
         elsif rising_edge(i_clk) then
-            if i_flush = '1' then
-                o_branch <= '0';
-                o_jump <= '0';
-                o_rw <= '0';
-                o_we <= '0';
-                o_wb <= '0';
-                o_arith <= '0';
-                o_sign <= '0';
-                o_imm <= (others => '0');
-                o_src_imm <= '0';
-                o_alu_op <= (others => '0');
-                o_rd_addr <= (others => '0');
-                o_pc <= (others => '0');
-                o_addr_ra <= (others => '0');
-                o_addr_rb <= (others => '0');
-            elsif i_stall = '0' then
-                o_branch <= branch_temp;
-                o_jump <= jump_temp;
-                o_rw <= rw_temp;
-                o_we <= we_temp;
-                o_wb <= wb_temp;
+            if i_stall = '0' then
                 o_arith <= arith_temp;
                 o_sign <= sign_temp;
                 o_imm <= imm_temp;
@@ -202,6 +182,19 @@ begin
                 o_pc <= i_pc;
                 o_addr_ra <= rs1_addr;
                 o_addr_rb <= rs2_addr;
+            end if;
+            if i_flush = '1' then
+                o_branch <= '0';
+                o_jump <= '0';
+                o_rw <= '0';
+                o_we <= '0';
+                o_wb <= '0';
+            elsif i_stall = '0' then
+                o_branch <= branch_temp;
+                o_jump <= jump_temp;
+                o_rw <= rw_temp;
+                o_we <= we_temp;
+                o_wb <= wb_temp;
             end if;
         end if;
     end process;

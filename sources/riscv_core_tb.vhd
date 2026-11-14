@@ -71,7 +71,7 @@ signal tb_dmem_addr : std_logic_vector(DEPTH-1 downto 0) := (others => '0');
 signal imem_addr_div4 : std_logic_vector(DEPTH-1 downto 0);
 signal dmem_addr_div4 : std_logic_vector(DEPTH-1 downto 0);
 
-constant PERIOD   : time := 100 ns;
+constant PERIOD   : time := 12 ns;
 
 begin
 

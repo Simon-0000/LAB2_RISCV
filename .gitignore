@@ -5,3 +5,7 @@ modelsim.ini
 *.mpf
 etch*
 *.bak
+*.rpt
+genus.cmd
+genus.log
+*.tstamp
