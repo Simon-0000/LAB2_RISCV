@@ -114,8 +114,8 @@ architecture beh of dpm is
 
 begin
 
-  o_a_read <= mem(to_integer(unsigned(a_addr_r)));
-  o_b_read <= mem(to_integer(unsigned(b_addr_r)));
+  o_a_read <= mem(to_integer(unsigned(a_addr_r))) after 200 ps;
+  o_b_read <= mem(to_integer(unsigned(b_addr_r))) after 200 ps;
 
   ------------------------------------------------------------------------------
   -- DPM

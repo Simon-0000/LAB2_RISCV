@@ -91,7 +91,7 @@ report_timing -early > $::env(PNR_CG_REP_DIR)/riscv.tim.hold.rpt
 
 
 #---------------------------------- Sauvegarde:
-**file** mkdir $::env(PNR_DIR)/save_cg
+file mkdir $::env(PNR_DIR)/save_cg
 saveDesign $::env(PNR_DIR)/save_cg/riscv.enc
 saveNetlist $::env(PNR_CG_NET_DIR)/riscv.pnr.v
 write_sdf -version 2.1 -target_application verilog -interconn noport $::env(PNR_CG_NET_DIR)/riscv.pnr.sdf

@@ -41,7 +41,13 @@ implementation/atpg/
 implementation/timingReports/
 implementation/pnr/opt/
 implementation/pnr/save/*.enc.dat/
+implementation/pnr/save_cg/*.enc.dat/
 *.gz
+*.rpt
+*.v
+*.enc
+*.sdc
+*.sdf
 
 # ==========================================
 # General Backup & Editor Files
@@ -50,17 +56,16 @@ implementation/pnr/save/*.enc.dat/
 *.old
 *~
 .DS_Store
-*.sdf
 
 # ==========================================
 # Explicitly KEEP required lab deliverables
 # ==========================================
-!implementation/syn/*_reports/*.rpt
-!implementation/syn/*_netlist/*.v
-!implementation/syn/*_netlist/*.sdf
-!implementation/pnr/*_reports/**/*.rpt
-!implementation/pnr/*_netlist/*.v
-!implementation/pnr/*_netlist/*.sdf
-!constraints/*.sdc
-!constraints/*.tcl
-!implementation/cds.lib
+# !implementation/syn/*_reports/*.rpt
+# !implementation/syn/*_netlist/*.v
+# !implementation/syn/*_netlist/*.sdf
+# !implementation/pnr/*_reports/**/*.rpt
+# !implementation/pnr/*_netlist/*.v
+# !implementation/pnr/*_netlist/*.sdf
+# !constraints/*.sdc
+# !constraints/*.tcl
+# !implementation/cds.lib
