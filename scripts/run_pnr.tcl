@@ -28,35 +28,37 @@ elaborate riscv_core
 check_design -unresolved
 
 read_sdc $::env(CONST_DIR)/riscv.sdc
-report_timing -lint > $::env(SYN_REP_DIR)/riscv.timing_lint.rpt
-report_clocks > $::env(SYN_REP_DIR)/riscv.clk.rpt
-report_clocks -generated > $::env(SYN_REP_DIR)/riscv.clk.rpt
+report_timing -lint > $::env(SYN_CG_REP_DIR)/riscv.timing_lint.rpt
+report_clocks > $::env(SYN_CG_REP_DIR)/riscv.clk.rpt
+report_clocks -generated > $::env(SYN_CG_REP_DIR)/riscv.clk.rpt
 
 #----------------------------------SYNTHESE GENERIQUE:
 set_db syn_generic_effort high
 syn_generic riscv_core
-write_hdl > $::env(SYN_NET_DIR)/riscv.syn_gen.v
+write_hdl > $::env(SYN_CG_NET_DIR)/riscv.syn_gen.v
 
 
 #---------------------------------- Association des cellules standards:
 set_db syn_map_effort high
 syn_map riscv_core
-write_hdl > $::env(SYN_NET_DIR)/riscv.syn_map.v
+write_hdl > $::env(SYN_CG_NET_DIR)/riscv.syn_map.v
 
 
 #-------------------------------- Optimisations du système:
 set_db syn_opt_effort high
 syn_opt riscv_core
-write_hdl > $::env(SYN_NET_DIR)/riscv.syn_opt.v
+write_hdl > $::env(SYN_CG_NET_DIR)/riscv.syn_opt.v
 
 
 #---------------------------------- NETLIST
-write_hdl > $::env(SYN_NET_DIR)/riscv.syn.v
-write_sdf -nonegchecks -setuphold split -version 2.1 > $::env(SYN_NET_DIR)/riscv.syn.sdf
+write_hdl > $::env(SYN_CG_NET_DIR)/riscv.syn.v
+write_sdf -nonegchecks -setuphold split -version 2.1 > $::env(SYN_CG_NET_DIR)/riscv.syn.sdf
 write_sdc > $::env(CONST_DIR)/riscv.syn.sdc
 
 #---------------------------------- RAPPORTS
-report_timing > $::env(SYN_REP_DIR)/riscv.syn.timing.rpt
-report_area > $::env(SYN_REP_DIR)/riscv.syn.area.rpt
-report_gates > $::env(SYN_REP_DIR)/riscv.syn.gates.rpt
-report_power > $::env(SYN_REP_DIR)/riscv.syn.power.rpt
+report_timing > $::env(SYN_CG_REP_DIR)/riscv.syn.timing.rpt
+report_area > $::env(SYN_CG_REP_DIR)/riscv.syn.area.rpt
+report_gates > $::env(SYN_CG_REP_DIR)/riscv.syn.gates.rpt
+report_power > $::env(SYN_CG_REP_DIR)/riscv.syn.power.rpt
+
+
