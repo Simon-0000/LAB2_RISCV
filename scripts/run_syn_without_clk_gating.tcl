@@ -29,7 +29,7 @@ check_design -unresolved
 read_sdc $::env(CONST_DIR)/riscv.sdc
 report_timing -lint > $::env(SYN_REP_DIR)/riscv.timing_lint.rpt
 report_clocks > $::env(SYN_REP_DIR)/riscv.clk.rpt
-report_clocks -generated > $::env(SYN_REP_DIR)/riscv.clk.rpt
+report_clocks -generated >> $::env(SYN_REP_DIR)/riscv.clk.rpt
 
 #----------------------------------SYNTHESE GENERIQUE:
 set_db syn_generic_effort high
