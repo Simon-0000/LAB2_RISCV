@@ -1,11 +1,71 @@
+# ==========================================
+# ModelSim & Simulation Artifacts
+# ==========================================
 work/
+simulation/beh/
+simulation/syn/
+simulation/pnr/
+scripts/syn/
 transcript
 vsim.wlf
+*.wlf
+*.vcd
 modelsim.ini
 *.mpf
+*.mti
+*.cr.mti
+
+# ==========================================
+# Cadence (Genus / Innovus / PVS) Logs & Temp
+# ==========================================
+genus.cmd*
+genus.log*
+innovus.cmd*
+innovus.log*
+pvsUI_*.log*
+*.log
+*.logv
+*.cmd
+
+# Cadence temporary & cache directories/files
 etch*
-*.bak
-*.rpt
-genus.cmd
-genus.log
+.cadence/
+.st_launch_*
+innovus_temp_*
+.timing_file_*
 *.tstamp
+.rs_*
+rc_model.bin
+implementation/fv/
+implementation/atpg/
+implementation/timingReports/
+implementation/pnr/opt/
+implementation/pnr/save/*.enc.dat/
+implementation/pnr/save_cg/*.enc.dat/
+*.gz
+*.rpt
+*.v
+*.enc
+*.sdc
+*.sdf
+
+# ==========================================
+# General Backup & Editor Files
+# ==========================================
+*.bak
+*.old
+*~
+.DS_Store
+
+# ==========================================
+# Explicitly KEEP required lab deliverables
+# ==========================================
+# !implementation/syn/*_reports/*.rpt
+# !implementation/syn/*_netlist/*.v
+# !implementation/syn/*_netlist/*.sdf
+# !implementation/pnr/*_reports/**/*.rpt
+# !implementation/pnr/*_netlist/*.v
+# !implementation/pnr/*_netlist/*.sdf
+# !constraints/*.sdc
+# !constraints/*.tcl
+# !implementation/cds.lib

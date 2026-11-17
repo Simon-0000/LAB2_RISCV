@@ -18,7 +18,7 @@ vcom -2008 -work work ../sources/riscv_pkg.vhd
 vcom -2008 -work work ../sources/dpm.vhd
 vcom -2008 -work work ../sources/riscv_core_tb.vhd
 
-eval vsim -t ps -sdfmax DUT=../implementation/syn/base_netlist/riscv.syn.sdf -L gsclib045 $tb_generics work.riscv_core_tb
+eval vsim -t ps +no_notifier -sdfmax DUT=../implementation/syn/base_netlist/riscv.syn.sdf -L gsclib045 $tb_generics work.riscv_core_tb
 
 add wave *
 run -all
