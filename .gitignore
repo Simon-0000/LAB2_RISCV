@@ -50,6 +50,7 @@ implementation/pnr/save/*.enc.dat/
 *.old
 *~
 .DS_Store
+*.sdf
 
 # ==========================================
 # Explicitly KEEP required lab deliverables
