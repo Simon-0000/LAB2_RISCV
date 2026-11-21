@@ -39,6 +39,8 @@ signal addr_rb_tb : std_logic_vector(REG_WIDTH-1 downto 0);
 signal data_rb_tb : std_logic_vector(XLEN-1 downto 0);
 signal addr_w_tb  : std_logic_vector(REG_WIDTH-1 downto 0);
 signal data_w_tb  : std_logic_vector(XLEN-1 downto 0);
+signal data_ra_expected : std_logic_vector(XLEN-1 downto 0);
+signal data_rb_expected : std_logic_vector(XLEN-1 downto 0);
 
 begin
     rf:riscv_rf
@@ -58,9 +60,9 @@ begin
   variable temp_rstn_tb     : std_logic;
   variable temp_we_tb       : std_logic;
   variable temp_addr_ra_tb  : std_logic_vector(REG_WIDTH-1 downto 0);
-  variable data_ra_expected : std_logic_vector(XLEN-1 downto 0);
+  variable data_ra_expected_temp : std_logic_vector(XLEN-1 downto 0);
   variable temp_addr_rb_tb  : std_logic_vector(REG_WIDTH-1 downto 0);
-  variable data_rb_expected : std_logic_vector(XLEN-1 downto 0);
+  variable data_rb_expected_temp : std_logic_vector(XLEN-1 downto 0);
   variable temp_addr_w_tb   : std_logic_vector(REG_WIDTH-1 downto 0);
   variable temp_data_w_tb   : std_logic_vector(XLEN-1 downto 0);
 
@@ -74,9 +76,9 @@ begin
       read(line_buffer, temp_rstn_tb);
       read(line_buffer, temp_we_tb);
       read(line_buffer, temp_addr_ra_tb);
-      hread(line_buffer, data_ra_expected);
+      hread(line_buffer, data_ra_expected_temp);
       read(line_buffer, temp_addr_rb_tb);
-      hread(line_buffer, data_rb_expected);
+      hread(line_buffer, data_rb_expected_temp);
       read(line_buffer, temp_addr_w_tb);
       hread(line_buffer, temp_data_w_tb);
 
@@ -88,6 +90,8 @@ begin
       data_w_tb <= temp_data_w_tb;
       
       wait for 1 ns;
+      data_ra_expected <= data_ra_expected_temp;
+      data_rb_expected <= data_rb_expected_temp;
       clk_tb <= '1';
       wait for 5 ns;
       clk_tb <= '0';
@@ -95,11 +99,11 @@ begin
 
       if data_ra_tb /= data_ra_expected then
         error_count := error_count + 1;
-        report "Register a = " & to_string(data_ra_tb) & ", should be = " & to_string(data_ra_expected) severity WARNING;
+        report "Register a = " & to_string(data_ra_tb) & ", should be = " & to_string(data_ra_expected_temp) severity WARNING;
       end if;
       if data_rb_tb /= data_rb_expected then
         error_count := error_count + 1;
-        report "Register b = " & to_string(data_rb_tb) & ", should be = " & to_string(data_rb_expected) severity WARNING;
+        report "Register b = " & to_string(data_rb_tb) & ", should be = " & to_string(data_rb_expected_temp) severity WARNING;
       end if;
     end loop;
 
