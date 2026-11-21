@@ -30,12 +30,13 @@ architecture beh of riscv_pc_tb is
 constant FILE_NAME : string := "../sources/tb_values/riscv_pc_tb_values.txt";
 file file_vector : text open read_mode is FILE_NAME;
 
-signal clk_tb       : std_logic;
+signal clk_tb       : std_logic := '0';
 signal rstn_tb      : std_logic;
 signal stall_tb     : std_logic;
 signal transfert_tb : std_logic;
 signal target_tb    : std_logic_vector(XLEN-1 downto 0);
 signal pc_tb        : std_logic_vector(XLEN-1 downto 0);
+signal pc_expected  : std_logic_vector(XLEN-1 downto 0);
 
 begin
     pc:riscv_pc
@@ -59,7 +60,7 @@ begin
   variable temp_stall_tb     : std_logic;
   variable temp_transfert_tb : std_logic;
   variable temp_target_tb    : std_logic_vector(XLEN-1 downto 0);
-  variable pc_expected       : std_logic_vector(XLEN-1 downto 0);
+  variable pc_expected_temp       : std_logic_vector(XLEN-1 downto 0);
 
   variable error_count : integer := 0;
   variable line_buffer : line;
@@ -72,14 +73,14 @@ begin
       read(line_buffer, temp_stall_tb);
       read(line_buffer, temp_transfert_tb);
       hread(line_buffer, temp_target_tb);
-      hread(line_buffer, pc_expected);
-
+      hread(line_buffer, pc_expected_temp);
       rstn_tb <= temp_rstn_tb;
       stall_tb <= temp_stall_tb;
       transfert_tb <= temp_transfert_tb;
       target_tb <= temp_target_tb;
-      
+
       wait for 1 ns;
+      pc_expected <= pc_expected_temp; 
       clk_tb <= '1';
       wait for 5 ns;
       clk_tb <= '0';
