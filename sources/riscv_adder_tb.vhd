@@ -38,6 +38,7 @@ signal b_tb : std_logic_vector(N-1 downto 0) := (others=>'0');
 signal sign_tb : std_logic := '0';
 signal sub_tb : std_logic := '0';
 signal sum_tb : std_logic_vector(N downto 0) := (others=>'0');
+signal sum_expected : std_logic_vector(N downto 0) := (others=>'0');
 
 begin
     adder:riscv_adder generic map (
@@ -56,7 +57,7 @@ begin
   variable temp_b_tb : std_logic_vector(N-1 downto 0) := (others=>'0');
   variable temp_sign_tb : std_logic := '0';
   variable temp_sub_tb : std_logic := '0';
-  variable sum_expected : std_logic_vector(N downto 0) := (others=>'0');
+  variable sum_expected_temp : std_logic_vector(N downto 0) := (others=>'0');
 
   variable error_count : integer := 0;
   variable line_buffer : line;
@@ -69,7 +70,8 @@ begin
       hread(line_buffer, temp_b_tb);
       read(line_buffer, temp_sign_tb);
       read(line_buffer, temp_sub_tb);
-      hread(line_buffer, sum_expected);
+      hread(line_buffer, sum_expected_temp);
+      sum_expected <= sum_expected_temp;
       a_tb <= temp_a_tb;
       b_tb <= temp_b_tb;
       sign_tb <= temp_sign_tb;
