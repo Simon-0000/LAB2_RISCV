@@ -33,13 +33,14 @@ architecture beh of riscv_alu_tb is
 constant FILE_NAME : string := "../sources/tb_values/riscv_alu_tb_values.txt";
 file file_vector : text open read_mode is FILE_NAME;
 
-signal arith_tb  : std_logic;
-signal sign_tb   : std_logic;
-signal opcode_tb : std_logic_vector(ALUOP_WIDTH-1 downto 0);
-signal shamt_tb  : std_logic_vector(SHAMT_WIDTH-1 downto 0);
-signal src1_tb   : std_logic_vector(XLEN-1 downto 0);
-signal src2_tb   : std_logic_vector(XLEN-1 downto 0);
-signal res_tb    : std_logic_vector(XLEN-1 downto 0);
+signal arith_tb  : std_logic := '0';
+signal sign_tb   : std_logic := '0';
+signal opcode_tb : std_logic_vector(ALUOP_WIDTH-1 downto 0) := (others=>'0');
+signal shamt_tb  : std_logic_vector(SHAMT_WIDTH-1 downto 0) := (others=>'0');
+signal src1_tb   : std_logic_vector(XLEN-1 downto 0) := (others=>'0');
+signal src2_tb   : std_logic_vector(XLEN-1 downto 0) := (others=>'0');
+signal res_tb    : std_logic_vector(XLEN-1 downto 0) := (others=>'0');
+signal res_expected   : std_logic_vector(XLEN-1 downto 0) := (others=>'0');
 
 begin
     alu:riscv_alu port map (
@@ -54,13 +55,13 @@ begin
 
 
   p_main : process
-  variable temp_arith_tb  : std_logic;
-  variable temp_sign_tb   : std_logic;
-  variable temp_opcode_tb : std_logic_vector(ALUOP_WIDTH-1 downto 0);
-  variable temp_shamt_tb  : std_logic_vector(SHAMT_WIDTH-1 downto 0);
-  variable temp_src1_tb   : std_logic_vector(XLEN-1 downto 0);
-  variable temp_src2_tb   : std_logic_vector(XLEN-1 downto 0);
-  variable res_expected   : std_logic_vector(XLEN-1 downto 0);
+  variable temp_arith_tb  : std_logic := '0';
+  variable temp_sign_tb   : std_logic := '0';
+  variable temp_opcode_tb : std_logic_vector(ALUOP_WIDTH-1 downto 0) := (others=>'0');
+  variable temp_shamt_tb  : std_logic_vector(SHAMT_WIDTH-1 downto 0) := (others=>'0');
+  variable temp_src1_tb   : std_logic_vector(XLEN-1 downto 0) := (others=>'0');
+  variable temp_src2_tb   : std_logic_vector(XLEN-1 downto 0) := (others=>'0');
+  variable res_expected_temp   : std_logic_vector(XLEN-1 downto 0) := (others=>'0');
 
   variable error_count : integer := 0;
   variable line_buffer : line;
@@ -75,7 +76,7 @@ begin
       read(line_buffer, temp_shamt_tb);
       hread(line_buffer, temp_src1_tb);
       hread(line_buffer, temp_src2_tb);
-      hread(line_buffer, res_expected);
+      hread(line_buffer, res_expected_temp);
 
       arith_tb <= temp_arith_tb;
       sign_tb <= temp_sign_tb;
@@ -83,6 +84,7 @@ begin
       shamt_tb <= temp_shamt_tb;
       src1_tb <= temp_src1_tb;
       src2_tb <= temp_src2_tb;
+      res_expected <= res_expected_temp;
 
       wait for 10 ns;
       if res_tb /= res_expected then
