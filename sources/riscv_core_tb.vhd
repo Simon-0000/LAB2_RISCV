@@ -51,11 +51,13 @@ signal	rstn		: std_logic := '0';
 signal imem_en : std_logic;
 signal imem_addr : std_logic_vector(DEPTH-1 downto 0);
 signal imem_read : std_logic_vector(31 downto 0);
+signal imem_read_delayed : std_logic_vector(31 downto 0);
 
 signal dmem_en : std_logic;
 signal dmem_we : std_logic;
 signal dmem_addr : std_logic_vector(DEPTH-1 downto 0);
 signal dmem_read : std_logic_vector(31 downto 0);
+signal dmem_read_delayed : std_logic_vector(31 downto 0);
 signal dmem_write : std_logic_vector(31 downto 0) := (others => '0');
 
 signal mem_b_en   : std_logic;
@@ -101,10 +103,11 @@ MEM0 : entity work.dpm
     i_b_we    => mem_b_we,                -- Write enable
     i_b_addr  => mem_b_addr,      -- Address port  --Mettre adresse initiale a 1000 kb
     i_b_write => dmem_write,     -- Data write port
-    o_b_read  => dmem_read    	 -- Data read port
+    o_b_read  => dmem_read   	 -- Data read port
 );
 
-
+imem_read_delayed <= imem_read after 0.4 ns;
+dmem_read_delayed <= dmem_read after 0.4 ns;
 imem_addr_div4 <= imem_addr;
 dmem_addr_div4 <= dmem_addr;
 
@@ -114,11 +117,11 @@ port map(
 	i_clk  => clk,
 	o_imem_en => imem_en,
 	o_imem_addr => imem_addr,
-	i_imem_read => imem_read,
+	i_imem_read => imem_read_delayed,
 	o_dmem_en   => dmem_en,
 	o_dmem_we   => dmem_we,
 	o_dmem_addr => dmem_addr,
-	i_dmem_read => dmem_read,
+	i_dmem_read => dmem_read_delayed,
 	o_dmem_write=> dmem_write,
 -- DFT
 	i_scan_en => '0',

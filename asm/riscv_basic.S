@@ -108,18 +108,18 @@ fwd:
 /******************************************************************************
  * Instruction spécialisée
  ******************************************************************************/
-/*
+
 spec:
-    addi  t0, t0, 0x5D6
-    eswp  t1, zero, 0xFFFFFBA2
-    eswp  t2, t0, 0
-    eswp  t3, t2, 0
+    addi  t0, t0, 0x5D6             // x5  = 0xFFFFF5D6
+    eswp  t1, zero, 0xFFFFFBA2      // x6  = 0x45FFFFFF
+    eswp  t2, t0, 0                 // x7  = 0xFFFFFFFF
+    eswp  t3, t2, 0                 // x28 = 0x00000002
 
     nop
     nop
     nop
     nop
-*/
+
 
 /******************************************************************************
  * Écrire les registres en mémoire pour les valider dans le TB

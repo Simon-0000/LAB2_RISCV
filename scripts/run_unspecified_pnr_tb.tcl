@@ -12,13 +12,13 @@ file mkdir pnr
 vlib pnr/work
 vmap work pnr/work
 
-vlog -work work ../implementation/pnr/base_netlist/riscv.pnr.v
+vlog -work work ../implementation/pnr/cg_netlist/riscv.pnr.v
 
 vcom -2008 -work work ../sources/riscv_pkg.vhd
 vcom -2008 -work work ../sources/dpm.vhd
 vcom -2008 -work work ../sources/riscv_core_tb.vhd
 
-eval vsim -t ps -suppress 3819 -sdfmax DUT=../implementation/pnr/base_netlist/riscv.pnr.sdf -L gsclib045 $tb_generics work.riscv_core_tb
+eval vsim -t ps -sdfmax DUT=../implementation/pnr/cg_netlist/riscv.pnr.sdf -L gsclib045 $tb_generics work.riscv_core_tb
 
 vcd file ../implementation/pnr/riscv.pnr.vcd
 vcd add -r /riscv_core_tb/DUT/*
