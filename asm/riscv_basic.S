@@ -111,9 +111,9 @@ fwd:
 
 spec:
     addi  t0, t0, 0x5D6             // x5  = 0xFFFFF5D6
-    eswp  t1, zero, 0xFFFFFBA2      // x6  = 0x45FFFFFF
-    eswp  t2, t0, 0                 // x7  = 0xFFFFFFFF
-    eswp  t3, t2, 0                 // x28 = 0x00000002
+    eswp  t1, zero, 0xFFFFFBA2      // x6  = 0x0000045D
+    eswp  t2, t0, 0                 // x7  = 0x00000A29
+    eswp  t3, t2, 0                 // x28 = 0xFFFFF5D6
 
     nop
     nop
