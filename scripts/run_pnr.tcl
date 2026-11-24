@@ -1,6 +1,7 @@
 #---------------------------------- Placement:
 set init_lef_file [list $::env(BE_LEF_LIB)/gsclib045_tech.lef $::env(BE_LEF_LIB)/gsclib045_macro.lef]
 set init_verilog $::env(SYN_NET_DIR)/riscv.syn.v
+set init_design_settop 1
 set init_top_cell riscv_core
 
 set init_gnd_net VSS
