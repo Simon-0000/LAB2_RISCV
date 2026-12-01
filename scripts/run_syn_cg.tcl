@@ -1,3 +1,4 @@
+#---------------------------------- CONFIGURATION
 cd $::env(IMP_DIR)
 set_db information_level 9
 set_db hdl_vhdl_read_version 2008
@@ -8,7 +9,7 @@ read_physical -lef [list gsclib045_tech.lef gsclib045_macro.lef]
 read_qrc gpdk045.tch
 set_db interconnect_mode ple
 
-
+#---------------------------------- LECTURE DU VHDL
 read_hdl -library work -vhdl ../sources/riscv_pkg.vhd              
 read_hdl -library work -vhdl ../sources/riscv_half_adder.vhd       
 read_hdl -library work -vhdl ../sources/riscv_full_adder.vhd       
@@ -22,7 +23,9 @@ read_hdl -library work -vhdl ../sources/pipeline_ex.vhd
 read_hdl -library work -vhdl ../sources/pipeline_me.vhd            
 read_hdl -library work -vhdl ../sources/pipeline_wb.vhd            
 read_hdl -library work -vhdl ../sources/data_forwarding_handler.vhd
-read_hdl -library work -vhdl ../sources/riscv_core.vhd             
+read_hdl -library work -vhdl ../sources/riscv_core.vhd
+
+#---------------------------------- ÉLABORATION AVEC CLOCK GATING
 set_db lp_insert_clock_gating true
 elaborate riscv_core
 check_design -unresolved
@@ -44,7 +47,7 @@ syn_map riscv_core
 write_hdl > $::env(SYN_CG_NET_DIR)/riscv.syn_map.v
 
 
-#-------------------------------- Optimisations du système:
+#---------------------------------- Optimisations du système:
 set_db syn_opt_effort high
 syn_opt riscv_core
 write_hdl > $::env(SYN_CG_NET_DIR)/riscv.syn_opt.v
