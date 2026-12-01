@@ -25,7 +25,7 @@ read_hdl -library work -vhdl ../sources/pipeline_wb.vhd
 read_hdl -library work -vhdl ../sources/data_forwarding_handler.vhd
 read_hdl -library work -vhdl ../sources/riscv_core.vhd             
 
-#---------------------------------- ÉLABORATION AVEC CLOCK GATING
+#---------------------------------- ÉLABORATION SANS CLOCK GATING
 # set_db lp_insert_clock_gating true
 elaborate riscv_core
 check_design -unresolved
