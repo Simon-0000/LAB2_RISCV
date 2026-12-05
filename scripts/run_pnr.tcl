@@ -78,7 +78,7 @@ set_verify_drc_mode -report $::env(PNR_REP_DIR)/riscv.drc.rpt
 verify_drc
 verifyConnectivity -type all -report $::env(PNR_REP_DIR)/riscv.con.rpt
 
-editSelect -net VSS -type Special
+editSelect -net {VDD VSS} -type Special
 editTrim
 editDeselect
 verifyConnectivity -type all -report $::env(PNR_REP_DIR)/riscv.con.rpt

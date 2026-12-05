@@ -1,9 +1,12 @@
-restoreDesign $::env(PNR_SAVE_DIR)/riscv_voltus.enc.dat riscv_core
+restoreDesign $::env(PNR_SAVE_DIR)/riscv.enc.dat riscv_core
 set_time_unit -picoseconds
 set_analysis_view -update_timing
 
-set_pg_library_mode -extraction_tech_file $::env(BE_QRC_LIB)/gpdk045.tch -celltype techonly -default_area_cap 0.5 -decap_cells DECAP* -filler_cells FILL* -power_pins {VDD 1.1} -ground_pins VSS
-generate_pg_library -output $::env(PNR_REP_DIR)/power
+set_power_analysis_mode -reset
+set_power_analysis_mode -method static -corner max -create_binary_db true -write_static_currents true
 
+read_activity_file -reset
+read_activity_file -format VCD -scope riscv_core_tb/DUT -start 24ns -end 1257ns $::env(PNR_DIR)/riscv_base.pnr.vcd
 
-
+report_power -outfile $::env(PNR_REP_DIR)/riscv.pwr.rpt
+exit
